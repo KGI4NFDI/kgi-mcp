@@ -158,9 +158,10 @@ To inspect the tools: `npx @modelcontextprotocol/inspector`.
 
 ## Demo notebook
 
-[`examples/demo_agent/`](examples/demo_agent/README.md) has a Jupyter notebook that uses the
-server like any MCP client: it lists the tools, runs SPARQL queries and lets a language model
-choose and query knowledge graphs. It works with any model behind an OpenAI-compatible API.
+[`examples/demo_agent/demo_agent.ipynb`](examples/demo_agent/demo_agent.ipynb) is a Jupyter
+notebook that uses the server like any MCP client: it lists the tools, runs SPARQL queries and
+lets a language model choose and query knowledge graphs. It works with any model behind an
+OpenAI-compatible API. Setup and configuration are explained in the notebook.
 
 ## Development
 

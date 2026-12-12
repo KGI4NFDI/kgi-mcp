@@ -29,7 +29,9 @@ make audit                  # check-formatting + check-code + check-coverage
 `pytest-httpserver` stands in for the registry, the monitor file and graph endpoints.
 
 The demo notebook in `examples/demo_agent/` has its own dependency group
-(`uv sync --group demo`) and is not part of the checks; see its README.
+(`uv sync --group demo`) and is not part of the checks. Commit it without outputs: run
+`uv run nbstripout --install` once to strip them on every commit, or strip them by hand with
+`uv run nbstripout examples/demo_agent/demo_agent.ipynb`.
 
 ## Code style
 
