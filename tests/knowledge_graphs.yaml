@@ -1,0 +1,32 @@
+source: https://sparql.kgi.services.base4nfdi.de/api/
+fetched: '2026-09-29T21:23:58Z'
+kgs:
+  KGR1:
+    service: http://kgi.services.base4nfdi.de/entity/KGR2
+    name: Aktienführer Knowledge Graph
+    consortium: BERD@NFDI
+    website: https://akf.kgi.uni-mannheim.de
+    endpoint: https://query.akf.kgi.uni-mannheim.de
+  KGR4:
+    service: http://kgi.services.base4nfdi.de/entity/KGR5
+    name: ClaimsKG
+    consortium: NFDI4DataScience
+    website: https://data.gesis.org/claimskg
+    endpoint: https://data.gesis.org/claimskg/sparql
+  KGR9:
+    service: http://kgi.services.base4nfdi.de/entity/KGR10
+    name: Das Datenportal für Deutschland
+    website: https://www.govdata.de
+    endpoint: https://www.govdata.de/web/guest/sparql-assistent
+    endpoint_url: https://www.govdata.de/sparql
+  KGR11:
+    service: http://kgi.services.base4nfdi.de/entity/KGR12
+    name: Data Set Knowledge Graph (DSKG)
+    website: http://dskg.org
+    endpoint: not available anymore
+  KGR85:
+    service: http://kgi.services.base4nfdi.de/entity/KGR86
+    name: RADAR
+    consortium: Base4NFDI, NFDI4Chem, NFDI4Culture, NFDI4Memory
+    website: https://www.radar-service.eu/knowledgegraph
+    endpoint: https://www.radar-service.eu/sparql

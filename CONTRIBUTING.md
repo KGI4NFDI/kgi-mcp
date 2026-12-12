@@ -1,0 +1,66 @@
+# Contributing to kgi-mcp
+
+## Getting set up
+
+```bash
+uv sync
+cp config.toml.example config.toml   # optional
+cp .env.example .env
+cp tokens.toml.example tokens.toml   # only for the HTTP transport
+```
+
+**Never commit `.env`, `config.toml` or `tokens.toml`.** They are listed in `.gitignore`.
+Access settings (`KGI_MCP_AUTH`, `KGI_MCP_TOKENS_FILE`) belong in `.env` or the
+environment; in `config.toml` they are ignored with a warning.
+
+## Checks
+
+```bash
+make test                   # pytest
+make formatting             # black, rewriting files
+make check-formatting       # black, check only
+make check-code             # flake8
+make check-coverage         # pytest with coverage
+make check-coverage-report  # same, plus missing lines and an HTML report in htmlcov/
+make audit                  # check-formatting + check-code + check-coverage
+```
+
+`make audit` must pass before a change is merged. The tests need no network:
+`pytest-httpserver` stands in for the registry, the monitor file and graph endpoints.
+
+## Code style
+
+- black, line length 99; flake8 with max line length 120 and E203 ignored.
+- Every Python file starts with the SPDX header and a one-sentence module docstring:
+
+  ```python
+  # SPDX-FileCopyrightText: 2026 ZB MED – Information Centre for Life Sciences
+  # SPDX-FileContributor: Your Name
+  # SPDX-License-Identifier: MIT
+
+  """Load the registry metadata from its SPARQL endpoint."""
+  ```
+
+- Google-style docstrings for public classes and functions, kept short: one summary line,
+  a few words per Args, Returns and Raises entry.
+- Comment only the non-obvious why. No Markdown in comments or docstrings.
+- One logger per module: `logger = logging.getLogger(__name__)`.
+- Project files are TOML, read with `tomllib`. YAML is read only for the monitor file.
+
+## Tests
+
+Tests live in `tests/`, mirror the package and are named `*_test.py`. Test data sits next to
+the test that uses it. New behaviour needs a test; a bug fix needs a test that fails
+without the fix.
+
+## Adding a data source
+
+Add a module named after the source, e.g. `kgi_mcp/registry.py`, with a `load_...()`
+function that reads it through `fetch_text()` and raises `LoadError` on failure. Merge its
+result in `kgi_mcp/catalog.py` and add any new field to `KnowledgeGraph`. Agree the plan
+before building it.
+
+## Commits and pull requests
+
+Imperative mood, short, about why rather than what. One topic per branch. Mention changes
+to tools, settings or the token file format in the pull request.

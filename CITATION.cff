@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: kgi-mcp
+message: If you use this software, please cite it as below.
+type: software
+abstract: >-
+  An MCP server that lets AI agents choose and query the research knowledge graphs of
+  the KGI4NFDI registry of the German National Research Data Infrastructure (NFDI).
+authors:
+  - family-names: Wolff
+    given-names: Benjamin
+    email: wolff@zbmed.de
+    affiliation: ZB MED – Information Centre for Life Sciences
+version: 0.1.0
+license: MIT
+keywords:
+  - mcp
+  - knowledge graphs
+  - SPARQL
+  - NFDI
+  - KGI4NFDI
+  - agents

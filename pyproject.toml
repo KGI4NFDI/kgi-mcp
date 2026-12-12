@@ -1,0 +1,66 @@
+[project]
+name = "kgi-mcp"
+version = "0.1.0"
+description = "MCP server that lets AI agents choose and query the knowledge graphs of the KGI4NFDI registry"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Benjamin Wolff", email = "wolff@zbmed.de" }]
+readme = "README.md"
+requires-python = ">=3.13,<4.0"
+keywords = [
+    "mcp",
+    "knowledge graphs",
+    "sparql",
+    "nfdi",
+    "kgi4nfdi",
+    "agents",
+    "research data",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = [
+    "fastmcp>=4.2.8,<5.0.0",
+    "httpx>=0.28.1,<1.0.0",
+    "rdflib>=7.0.0,<8.0.0",
+    "pyyaml>=6.0.2,<7.0.0",
+    "python-dotenv>=1.0.0,<2.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.0,<10.0.0",
+    "pytest-asyncio>=1.4.0,<2.0.0",
+    "pytest-httpserver>=1.1.0,<2.0.0",
+    "black>=26.1.0,<27.0.0",
+    "flake8>=7.1.0,<8.0.0",
+    "coverage>=7.18.0,<8.0.0",
+    "pytest-cov>=7.1.0,<8.0.0",
+]
+
+[project.scripts]
+kgi-mcp = "kgi_mcp.cli:run"
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.black]
+line-length = 99
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.report]
+exclude_also = [
+    "if __name__ == .__main__.:",
+]

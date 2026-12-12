@@ -1,0 +1,32 @@
+# config.toml
+# Copy this file to config.toml and adjust it. Without a config file the same values
+# are used; they ship with the package as config_defaults.toml.
+# Every setting can also be set as KGI_MCP_<SECTION>_<SETTING>, e.g. KGI_MCP_SPARQL_TIMEOUT.
+# This file wins over the environment.
+# Access settings are NOT read from this file; set them in .env instead:
+#   KGI_MCP_TOKENS_FILE
+#   KGI_MCP_AUTH
+
+[registry]
+# SPARQL endpoint of the KGI4NFDI registry, or a local file with a SPARQL JSON result
+# of kgi_mcp/registry_query.rq
+sparql_url = "https://sparql.kgi.services.base4nfdi.de/api/"
+
+[monitor]
+# knowledge_graphs.yaml of kgi-interop-monitor, as URL or local file path (optional source)
+yaml_url = "https://raw.githubusercontent.com/KGI4NFDI/kgi-interop-monitor/main/src/kgi_interop_monitor/resources/knowledge_graphs.yaml"
+
+[sparql]
+# seconds to wait for a graph endpoint
+timeout = 30
+# upper bound for the max_rows argument of run_sparql, which is the LIMIT added to
+# queries without one and the most SELECT rows returned
+max_rows = 200
+# CONSTRUCT and DESCRIBE results are cut after this many characters
+max_bytes = 50000
+
+[server]
+# stdio or http; the serve arguments --transport, --host and --port override these
+transport = "stdio"
+host = "127.0.0.1"
+port = 8000

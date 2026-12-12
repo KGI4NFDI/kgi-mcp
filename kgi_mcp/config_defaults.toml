@@ -1,0 +1,15 @@
+[registry]
+sparql_url = "https://sparql.kgi.services.base4nfdi.de/api/"
+
+[monitor]
+yaml_url = "https://raw.githubusercontent.com/KGI4NFDI/kgi-interop-monitor/main/src/kgi_interop_monitor/resources/knowledge_graphs.yaml"
+
+[sparql]
+timeout = 30
+max_rows = 200
+max_bytes = 50000
+
+[server]
+transport = "stdio"
+host = "127.0.0.1"
+port = 8000

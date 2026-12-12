@@ -1,0 +1,557 @@
+{
+  "head": {
+    "vars": [
+      "kg",
+      "field",
+      "value"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR1"
+        },
+        "field": {
+          "type": "literal",
+          "value": "name"
+        },
+        "value": {
+          "type": "literal",
+          "value": "Aktienführer Knowledge Graph",
+          "xml:lang": "en"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR11"
+        },
+        "field": {
+          "type": "literal",
+          "value": "name"
+        },
+        "value": {
+          "type": "literal",
+          "value": "Data Set Knowledge Graph (DSKG)",
+          "xml:lang": "en"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR4"
+        },
+        "field": {
+          "type": "literal",
+          "value": "name"
+        },
+        "value": {
+          "type": "literal",
+          "value": "ClaimsKG",
+          "xml:lang": "en"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR85"
+        },
+        "field": {
+          "type": "literal",
+          "value": "name"
+        },
+        "value": {
+          "type": "literal",
+          "value": "RADAR",
+          "xml:lang": "en"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR9"
+        },
+        "field": {
+          "type": "literal",
+          "value": "name"
+        },
+        "value": {
+          "type": "literal",
+          "value": "Das Datenportal für Deutschland",
+          "xml:lang": "en"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR1"
+        },
+        "field": {
+          "type": "literal",
+          "value": "endpoint"
+        },
+        "value": {
+          "type": "literal",
+          "value": "https://query.akf.kgi.uni-mannheim.de"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR11"
+        },
+        "field": {
+          "type": "literal",
+          "value": "endpoint"
+        },
+        "value": {
+          "type": "literal",
+          "value": "not available anymore"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR4"
+        },
+        "field": {
+          "type": "literal",
+          "value": "endpoint"
+        },
+        "value": {
+          "type": "literal",
+          "value": "https://data.gesis.org/claimskg/sparql"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR85"
+        },
+        "field": {
+          "type": "literal",
+          "value": "endpoint"
+        },
+        "value": {
+          "type": "literal",
+          "value": "https://www.radar-service.eu/sparql"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR9"
+        },
+        "field": {
+          "type": "literal",
+          "value": "endpoint"
+        },
+        "value": {
+          "type": "literal",
+          "value": "https://www.govdata.de/web/guest/sparql-assistent"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR1"
+        },
+        "field": {
+          "type": "literal",
+          "value": "website"
+        },
+        "value": {
+          "type": "literal",
+          "value": "https://akf.kgi.uni-mannheim.de"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR11"
+        },
+        "field": {
+          "type": "literal",
+          "value": "website"
+        },
+        "value": {
+          "type": "literal",
+          "value": "http://dskg.org"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR4"
+        },
+        "field": {
+          "type": "literal",
+          "value": "website"
+        },
+        "value": {
+          "type": "literal",
+          "value": "https://data.gesis.org/claimskg"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR85"
+        },
+        "field": {
+          "type": "literal",
+          "value": "website"
+        },
+        "value": {
+          "type": "literal",
+          "value": "https://www.radar-service.eu/knowledgegraph"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR9"
+        },
+        "field": {
+          "type": "literal",
+          "value": "website"
+        },
+        "value": {
+          "type": "literal",
+          "value": "https://www.govdata.de"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR11"
+        },
+        "field": {
+          "type": "literal",
+          "value": "description"
+        },
+        "value": {
+          "type": "literal",
+          "value": "a RDF data set about data sets which are linked to publications that mention the data sets",
+          "xml:lang": "en"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR4"
+        },
+        "field": {
+          "type": "literal",
+          "value": "description"
+        },
+        "value": {
+          "type": "literal",
+          "value": "a registry of claims",
+          "xml:lang": "en"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR85"
+        },
+        "field": {
+          "type": "literal",
+          "value": "description"
+        },
+        "value": {
+          "type": "literal",
+          "value": "cross-disciplinary repository for archiving and publishing research data",
+          "xml:lang": "en"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR1"
+        },
+        "field": {
+          "type": "literal",
+          "value": "consortium"
+        },
+        "value": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q108542181"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR4"
+        },
+        "field": {
+          "type": "literal",
+          "value": "consortium"
+        },
+        "value": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q108542422"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR85"
+        },
+        "field": {
+          "type": "literal",
+          "value": "consortium"
+        },
+        "value": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q113544452"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR85"
+        },
+        "field": {
+          "type": "literal",
+          "value": "consortium"
+        },
+        "value": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q96678459"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR85"
+        },
+        "field": {
+          "type": "literal",
+          "value": "consortium"
+        },
+        "value": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q98231721"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR85"
+        },
+        "field": {
+          "type": "literal",
+          "value": "consortium"
+        },
+        "value": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q98276929"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR1"
+        },
+        "field": {
+          "type": "literal",
+          "value": "institution"
+        },
+        "value": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q2496322"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR11"
+        },
+        "field": {
+          "type": "literal",
+          "value": "institution"
+        },
+        "value": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q309988"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR4"
+        },
+        "field": {
+          "type": "literal",
+          "value": "institution"
+        },
+        "value": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1485220"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR85"
+        },
+        "field": {
+          "type": "literal",
+          "value": "institution"
+        },
+        "value": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1388737"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR1"
+        },
+        "field": {
+          "type": "literal",
+          "value": "contact"
+        },
+        "value": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q57912203"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR11"
+        },
+        "field": {
+          "type": "literal",
+          "value": "contact"
+        },
+        "value": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q57231890"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR4"
+        },
+        "field": {
+          "type": "literal",
+          "value": "contact"
+        },
+        "value": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q106591781"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR85"
+        },
+        "field": {
+          "type": "literal",
+          "value": "contact"
+        },
+        "value": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1388737"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR1"
+        },
+        "field": {
+          "type": "literal",
+          "value": "ontologies"
+        },
+        "value": {
+          "type": "literal",
+          "value": "https://www.mediawiki.org/wiki/Wikibase/DataModel"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR85"
+        },
+        "field": {
+          "type": "literal",
+          "value": "ontologies"
+        },
+        "value": {
+          "type": "literal",
+          "value": "https://www.schema.org/"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR1"
+        },
+        "field": {
+          "type": "literal",
+          "value": "api"
+        },
+        "value": {
+          "type": "literal",
+          "value": "https://akf.kgi.uni-mannheim.de/w/api.php"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR85"
+        },
+        "field": {
+          "type": "literal",
+          "value": "api"
+        },
+        "value": {
+          "type": "literal",
+          "value": "https://www.radar-service.eu/knowledgegraph"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR11"
+        },
+        "field": {
+          "type": "literal",
+          "value": "dumps"
+        },
+        "value": {
+          "type": "literal",
+          "value": "http://dskg.org/rdf-dumps"
+        }
+      },
+      {
+        "kg": {
+          "type": "uri",
+          "value": "http://kgi.services.base4nfdi.de/entity/KGR4"
+        },
+        "field": {
+          "type": "literal",
+          "value": "dumps"
+        },
+        "value": {
+          "type": "literal",
+          "value": "https://doi.org/10.7802/2469"
+        }
+      }
+    ]
+  },
+  "meta": {
+    "query-time-ms": 15,
+    "result-size-total": 264
+  }
+}
