@@ -156,6 +156,12 @@ To inspect the tools: `npx @modelcontextprotocol/inspector`.
    monitor?
 4. Where will the server run, and under which host name?
 
+## Demo notebook
+
+[`examples/demo_agent/`](examples/demo_agent/README.md) has a Jupyter notebook that uses the
+server like any MCP client: it lists the tools, runs SPARQL queries and lets a language model
+choose and query knowledge graphs. It works with any model behind an OpenAI-compatible API.
+
 ## Development
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). `make audit` runs formatting, lint and tests with coverage.

@@ -34,6 +34,13 @@ dependencies = [
 ]
 
 [dependency-groups]
+demo = [
+    "jupyterlab>=4.6.7,<5.0.0",
+    "nbstripout>=0.9.2,<1.0.0",
+    "openai>=3.68.0,<4.0.0",
+    "pandas>=3.1.2,<4.0.0",
+    "python-dotenv>=1.0.0,<2.0.0",
+]
 dev = [
     "pytest>=9.0.0,<10.0.0",
     "pytest-asyncio>=1.4.0,<2.0.0",
@@ -56,6 +63,7 @@ module-root = ""
 
 [tool.black]
 line-length = 99
+extend-exclude = "^/examples/"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"

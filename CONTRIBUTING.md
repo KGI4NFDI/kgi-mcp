@@ -28,6 +28,9 @@ make audit                  # check-formatting + check-code + check-coverage
 `make audit` must pass before a change is merged. The tests need no network:
 `pytest-httpserver` stands in for the registry, the monitor file and graph endpoints.
 
+The demo notebook in `examples/demo_agent/` has its own dependency group
+(`uv sync --group demo`) and is not part of the checks; see its README.
+
 ## Code style
 
 - black, line length 99; flake8 with max line length 120 and E203 ignored.

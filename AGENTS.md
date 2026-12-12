@@ -21,11 +21,13 @@ sent only to the SPARQL URL of a registered graph, never to a URL from the agent
 - `kgi_mcp/auth.py`: bearer tokens from the TOML token file
 - `kgi_mcp/server.py`: FastMCP instance, tools, `/health`
 - `tests/`: mirrors the package, `*_test.py`, test data next to the tests
+- `examples/demo_agent/`: demo notebook; talks to the server only over MCP, imports nothing
+  from `kgi_mcp`, committed without outputs, not part of `make audit`
 
 ## Checks
 
-Run `make audit` (black check, flake8, pytest with coverage) before you finish. `make formatting` fixes
-formatting. Tests must not need network access.
+Run `make audit` (black check, flake8, pytest with coverage) before you finish.
+`make formatting` fixes formatting. Tests must not need network access.
 
 ## Rules
 

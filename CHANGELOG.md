@@ -28,4 +28,6 @@ lives in pyproject.toml and CITATION.cff.
 - SELECT results capped at max_rows rows, also when the query has a higher LIMIT.
 - Bearer token access control for HTTP, tokens from a TOML file; open `/health`.
 - Settings from config file, environment and packaged defaults.
+- Demo notebook in `examples/demo_agent/` with a small agent loop for any model behind an
+  OpenAI-compatible API; dependency group `demo`.
 - stdio and stateless streamable HTTP transports.
