@@ -22,10 +22,13 @@ make check-formatting       # black, check only
 make check-code             # flake8
 make check-coverage         # pytest with coverage
 make check-coverage-report  # same, plus missing lines and an HTML report in htmlcov/
-make audit                  # check-formatting + check-code + check-coverage
+make coverage-badge         # check-coverage, then update the coverage badge in the README
+make audit                  # check-formatting + check-code + coverage-badge
 ```
 
-`make audit` must pass before a change is merged. The tests need no network:
+`make audit` must pass before a change is merged. It runs `coverage-badge` last, which
+rewrites the percentage and its colour in the README from the coverage run that just
+happened. If that leaves the README modified, commit it along with your change. The tests need no network:
 `pytest-httpserver` stands in for the registry, the monitor file and graph endpoints.
 
 The demo notebook in `examples/demo_agent/` has its own dependency group

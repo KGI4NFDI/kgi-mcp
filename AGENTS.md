@@ -26,7 +26,8 @@ sent only to the SPARQL URL of a registered graph, never to a URL from the agent
 
 ## Checks
 
-Run `make audit` (black check, flake8, pytest with coverage) before you finish.
+Run `make audit` (black check, flake8, pytest with coverage) before you finish. It updates
+the coverage badge in README.md as its last step; leave that change in place.
 `make formatting` fixes formatting. Tests must not need network access.
 
 ## Rules
