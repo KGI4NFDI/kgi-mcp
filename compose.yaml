@@ -1,0 +1,13 @@
+# kgi-mcp behind a reverse proxy on the same host. The proxy terminates HTTPS and
+# forwards to 127.0.0.1:8000; the port is not reachable from outside.
+services:
+  kgi-mcp:
+    build: .
+    image: kgi-mcp
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # Must be readable by UID 10001, the user inside the container.
+      - ./tokens.toml:/config/tokens.toml:ro
+      # - ./config.toml:/config/config.toml:ro

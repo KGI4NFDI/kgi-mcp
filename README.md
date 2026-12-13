@@ -121,6 +121,46 @@ stateless, JSON responses, so no sticky sessions are needed behind a reverse pro
 `GET /health` returns the number of loaded graphs, the load time and whether the monitor
 file was available.
 
+## Deployment with Docker
+
+The image runs the HTTP server on port 8000 as an unprivileged user (UID 10001). It contains
+no tokens and no instance configuration; both are mounted at runtime.
+
+```bash
+docker build -t kgi-mcp .
+docker run -d --name kgi-mcp --restart unless-stopped \
+  -p 127.0.0.1:8000:8000 \
+  -v "$PWD/tokens.toml:/config/tokens.toml:ro" \
+  kgi-mcp
+```
+
+or with [`compose.yaml`](compose.yaml): `docker compose up -d`. Publishing the port on
+`127.0.0.1` only leaves HTTPS and the public host name to the reverse proxy, which forwards
+to `http://127.0.0.1:8000`.
+
+| Mount | Meaning |
+|---|---|
+| `/config/tokens.toml` | token file, required; must be readable by UID 10001, e.g. `sudo chown 10001 tokens.toml && chmod 400 tokens.toml` |
+| `/config/config.toml` | optional config file, picked up automatically |
+
+`KGI_MCP_TOKENS_FILE` is set to `/config/tokens.toml` in the image. Other settings can be
+passed as environment variables (`-e KGI_MCP_SPARQL_TIMEOUT=60`) or in the config file;
+transport, host and port are fixed by the container's command.
+
+Tokens are read at startup. After editing the token file, restart the container:
+`docker restart kgi-mcp`. The registry is also loaded at startup, so a restart refreshes it
+too. Docker reports the container as healthy once `/health` answers.
+
+```bash
+docker stop kgi-mcp     # stop; stays stopped across reboots despite the restart policy
+docker start kgi-mcp    # start again with the same port and mounts
+docker rm kgi-mcp       # remove, e.g. to run it again with other options
+docker logs -f kgi-mcp  # follow the server log
+```
+
+With compose, run `docker compose stop`, `docker compose down` (stop and remove) or
+`docker compose logs -f` in the folder with `compose.yaml`.
+
 ## Client configuration
 
 Claude Code, HTTP with a bearer token:
