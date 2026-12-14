@@ -27,7 +27,7 @@ uv sync
 Or run it without a clone:
 
 ```bash
-uvx --from "git+https://gitlab.zbmed.de/wolff/nl2sparql.git" kgi-mcp serve
+uvx --from "git+https://gitlab.zbmed.de/wolff/nl2sparql.git" kgi-mcp serve --transport http --port 8000
 ```
 
 Python 3.13 or newer is required.
@@ -48,14 +48,13 @@ CONSTRUCT and DESCRIBE results are cut at `sparql.max_bytes` characters. An HTTP
 the endpoint is returned as `{"error": ...}`, so the agent can fix its query.
 
 The server instructions tell the agent to explore an unknown graph with small queries
-first, since the server provides no schema information.
+first, since the server provides no schema information yet.
 
 ## Data sources
 
 1. **Registry metadata** (required): the registry's SPARQL endpoint,
    `https://sparql.kgi.services.base4nfdi.de/api/`, queried with
-   [`kgi_mcp/registry_query.rq`](kgi_mcp/registry_query.rq), the same query that
-   kgi-interop-monitor uses. If it cannot be loaded, the server does not start.
+   [`kgi_mcp/registry_query.rq`](kgi_mcp/registry_query.rq). If it cannot be loaded, the server does not start.
 2. **Working SPARQL URLs** (optional): `knowledge_graphs.yaml` of kgi-interop-monitor. The
    registry often records a query web page instead of the SPARQL protocol URL; the monitor
    stores the URL that actually answers. It also supplies readable consortium names. If the
@@ -63,10 +62,6 @@ first, since the server provides no schema information.
 
 Both are merged by registry ID (`KGR1`, `KGR7`, ...). A graph's SPARQL URL is the monitor's
 `endpoint_url` if set, otherwise its endpoint if that is an HTTP(S) URL, otherwise none.
-
-**Limitation:** a URL that answers `ASK {}` is a SPARQL service, but not necessarily the
-service for that graph, since one host can serve several graphs. The server does not check
-this.
 
 ## Configuration
 
@@ -113,9 +108,9 @@ token.
 ## Running
 
 ```bash
-python -m kgi_mcp serve                                    # stdio
 python -m kgi_mcp serve --transport http --host 0.0.0.0 --port 8000
 python -m kgi_mcp serve --config path/to/config.toml
+python -m kgi_mcp serve # local use (stdio)
 ```
 
 `kgi-mcp serve` works the same. Over HTTP the MCP endpoint is `/mcp` (streamable HTTP,
