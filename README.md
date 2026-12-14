@@ -18,14 +18,16 @@ and holds the merged list in memory. Restart it to refresh the data.
 
 ## Installation
 
-```bash
-pip install kgi-mcp
-```
-
-For development, from a clone of the repository:
+From a clone of the repository:
 
 ```bash
 uv sync
+```
+
+Or run it without a clone:
+
+```bash
+uvx --from "git+https://gitlab.zbmed.de/wolff/nl2sparql.git" kgi-mcp serve
 ```
 
 Python 3.13 or newer is required.
@@ -161,36 +163,23 @@ docker logs -f kgi-mcp  # follow the server log
 With compose, run `docker compose stop`, `docker compose down` (stop and remove) or
 `docker compose logs -f` in the folder with `compose.yaml`.
 
-## Client configuration
+## Connecting a client
 
-Claude Code, HTTP with a bearer token:
+Any MCP client that supports Streamable HTTP and custom headers can connect:
 
-```bash
-claude mcp add --transport http kgi https://kgi-mcp.example.org/mcp \
-  --header "Authorization: Bearer <token>"
-```
+- URL: `https://<your-host>/mcp`
+- Header: `Authorization: Bearer <token>` (not needed if the server runs with
+  `KGI_MCP_AUTH=none`)
 
-or in `.mcp.json`, with the token taken from the environment:
-
-```json
-{
-  "mcpServers": {
-    "kgi": {
-      "type": "http",
-      "url": "https://kgi-mcp.example.org/mcp",
-      "headers": { "Authorization": "Bearer ${KGI_MCP_TOKEN}" }
-    }
-  }
-}
-```
-
-Claude Code, local over stdio:
+To try the tools without an AI client, use the MCP Inspector:
 
 ```bash
-claude mcp add kgi -- kgi-mcp serve
+npx @modelcontextprotocol/inspector
 ```
 
-To inspect the tools: `npx @modelcontextprotocol/inspector`.
+Add the server with transport "Streamable HTTP", the URL above and the
+`Authorization` header, then connect and call the tools from the Tools tab.
+Requires Node.js.
 
 ## Open questions
 
