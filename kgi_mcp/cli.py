@@ -59,6 +59,8 @@ def init_logger(level: str = "INFO"):
         level=level,
         format="%(asctime)s %(levelname)s %(name)s - %(message)s",
     )
+    # In stateless HTTP mode the SDK logs "Terminating session: None" after every request.
+    logging.getLogger("mcp.server.streamable_http").setLevel(logging.WARNING)
 
 
 def serve(args: argparse.Namespace):
