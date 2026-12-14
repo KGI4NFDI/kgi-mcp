@@ -54,7 +54,8 @@ first, since the server provides no schema information yet.
 
 1. **Registry metadata** (required): the registry's SPARQL endpoint,
    `https://sparql.kgi.services.base4nfdi.de/api/`, queried with
-   [`kgi_mcp/registry_query.rq`](kgi_mcp/registry_query.rq). If it cannot be loaded, the server does not start.
+   [`kgi_mcp/registry_query.rq`](kgi_mcp/registry_query.rq). If it cannot be loaded, the
+   server does not start.
 2. **Working SPARQL URLs** (optional): `knowledge_graphs.yaml` of kgi-interop-monitor. The
    registry often records a query web page instead of the SPARQL protocol URL; the monitor
    stores the URL that actually answers. It also supplies readable consortium names. If the
@@ -73,8 +74,8 @@ Settings are resolved in this order, first match wins:
 
 The `serve` arguments `--transport`, `--host` and `--port` override both. Unknown keys in the
 config file stop the server with a message. See [`config.toml.example`](config.toml.example)
-for all settings. Source locations can be URLs or local file paths. The example sets `transport = "http"`, the usual setup here. Without a
-config file the server uses stdio, the MCP convention.
+for all settings. Source locations can be URLs or local file paths. The example sets
+`transport = "http"`, the usual setup here. Without a config file the server defaults to stdio.
 
 `.env` in the working directory is loaded at startup; variables already set in the shell
 take precedence. Access settings are read only from the environment:
@@ -87,14 +88,21 @@ take precedence. Access settings are read only from the environment:
 ## Access control
 
 Over HTTP every MCP request needs `Authorization: Bearer <token>`. `GET /health` is open.
-Over stdio no token is needed, since the client starts the server process itself.
+Over stdio no token is needed.
 
 Create the token file from the example and add one line per client:
 
 ```bash
 cp tokens.toml.example tokens.toml
+```
+
+Generate random tokens:
+
+```bash
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
+
+Place tokens into the token file:
 
 ```toml
 [tokens]
@@ -102,21 +110,23 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
 Then point `KGI_MCP_TOKENS_FILE` to it, e.g. in `.env`. The HTTP server refuses to start
-without a token file unless `KGI_MCP_AUTH=none` is set. Logs show the client ID, never the
-token.
+without a token file unless `KGI_MCP_AUTH=none` is set.
 
 ## Running
 
 ```bash
-python -m kgi_mcp serve --transport http --host 0.0.0.0 --port 8000
-python -m kgi_mcp serve --config path/to/config.toml
-python -m kgi_mcp serve # local use (stdio)
+# start server (HTTP)
+uv run kgi-mcp serve --transport http --host 0.0.0.0 --port 8000
+# use settings from config file
+uv run kgi-mcp serve --config path/to/config.toml
+# local use (stdio)
+uv run kgi-mcp serve --transport stdio
 ```
 
-`kgi-mcp serve` works the same. Over HTTP the MCP endpoint is `/mcp` (streamable HTTP,
-stateless, JSON responses, so no sticky sessions are needed behind a reverse proxy).
-`GET /health` returns the number of loaded graphs, the load time and whether the monitor
-file was available.
+Inside the activated `.venv`, `kgi-mcp` works without `uv run`.
+
+Over HTTP the MCP endpoint is `/mcp`. `GET /health` returns the number of loaded graphs, the
+load time and whether the monitor file was available.
 
 ## Deployment with Docker
 
@@ -174,15 +184,6 @@ npx @modelcontextprotocol/inspector
 Add the server with transport "Streamable HTTP", the URL above and the
 `Authorization` header, then connect and call the tools from the Tools tab.
 Requires Node.js.
-
-## Open questions
-
-1. Where will the repository live (for `[project.urls]` and `CITATION.cff`)?
-2. Is reading files directly from GitHub acceptable, or should the registry and the monitor
-   publish their data at a fixed address?
-3. Should the corrected SPARQL URL eventually live in the registry itself instead of in the
-   monitor?
-4. Where will the server run, and under which host name?
 
 ## Demo notebook
 
