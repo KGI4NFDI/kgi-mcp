@@ -72,7 +72,7 @@ def serve(args: argparse.Namespace):
     """
     config_path = resolve_config_path(args.config)
     if config_path is None:
-        logger.info("No config file, using environment and packaged defaults")
+        logger.info("No config file, using the packaged defaults")
     else:
         logger.info(f"Using config file {config_path}")
     settings = get_settings(load_config(config_path))

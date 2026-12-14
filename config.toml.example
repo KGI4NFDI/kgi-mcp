@@ -1,11 +1,8 @@
 # config.toml
-# Copy this file to config.toml and adjust it. Without a config file the same values
-# are used; they ship with the package as config_defaults.toml.
-# Every setting can also be set as KGI_MCP_<SECTION>_<SETTING>, e.g. KGI_MCP_SPARQL_TIMEOUT.
-# This file wins over the environment.
-# Access settings are NOT read from this file; set them in .env instead:
-#   KGI_MCP_TOKENS_FILE
-#   KGI_MCP_AUTH
+# Copy this file to config.toml and adjust it. Without a config file the defaults in
+# kgi_mcp/config_defaults.toml apply.
+# Unknown keys stop the server with a message.
+# Access settings (KGI_MCP_TOKENS_FILE, KGI_MCP_AUTH) are NOT read from this file; set them in .env instead.
 
 [registry]
 # SPARQL endpoint of the KGI4NFDI registry, or a local file with a SPARQL JSON result
@@ -26,7 +23,8 @@ max_rows = 200
 max_bytes = 50000
 
 [server]
-# stdio or http; the serve arguments --transport, --host and --port override these
-transport = "stdio"
+# stdio or http; the serve arguments --transport, --host and --port override these.
+# Package default is stdio (the usual default for MCP servers).
+transport = "http"
 host = "127.0.0.1"
 port = 8000

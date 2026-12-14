@@ -69,12 +69,12 @@ Settings are resolved in this order, first match wins:
 
 1. a TOML config file: `config.toml` in the working directory or the path given with
    `--config` (a given path that does not exist is an error)
-2. environment variables `KGI_MCP_<SECTION>_<SETTING>`, e.g. `KGI_MCP_SPARQL_TIMEOUT=60`
-3. the defaults in [`kgi_mcp/config_defaults.toml`](kgi_mcp/config_defaults.toml)
+2. the defaults in [`kgi_mcp/config_defaults.toml`](kgi_mcp/config_defaults.toml)
 
-The `serve` arguments `--transport`, `--host` and `--port` override all three. See
-[`config.toml.example`](config.toml.example) for all settings. Source locations can be URLs
-or local file paths.
+The `serve` arguments `--transport`, `--host` and `--port` override both. Unknown keys in the
+config file stop the server with a message. See [`config.toml.example`](config.toml.example)
+for all settings. Source locations can be URLs or local file paths. The example sets `transport = "http"`, the usual setup here. Without a
+config file the server uses stdio, the MCP convention.
 
 `.env` in the working directory is loaded at startup; variables already set in the shell
 take precedence. Access settings are read only from the environment:
@@ -140,9 +140,8 @@ to `http://127.0.0.1:8000`.
 | `/config/tokens.toml` | token file, required; must be readable by UID 10001, e.g. `sudo chown 10001 tokens.toml && chmod 400 tokens.toml` |
 | `/config/config.toml` | optional config file, picked up automatically |
 
-`KGI_MCP_TOKENS_FILE` is set to `/config/tokens.toml` in the image. Other settings can be
-passed as environment variables (`-e KGI_MCP_SPARQL_TIMEOUT=60`) or in the config file;
-transport, host and port are fixed by the container's command.
+`KGI_MCP_TOKENS_FILE` is set to `/config/tokens.toml` in the image. Other settings go in
+the mounted `config.toml`; transport, host and port are fixed by the container's command.
 
 Tokens are read at startup. After editing the token file, restart the container:
 `docker restart kgi-mcp`. The registry is also loaded at startup, so a restart refreshes it

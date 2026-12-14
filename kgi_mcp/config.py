@@ -2,7 +2,7 @@
 # SPDX-FileContributor: Benjamin Wolff
 # SPDX-License-Identifier: MIT
 
-"""Resolve settings from the config file, the environment and the packaged defaults."""
+"""Resolve settings from config.toml and the defaults; access settings from the environment."""
 
 import logging
 import os
@@ -20,6 +20,11 @@ ENV_PREFIX = "KGI_MCP_"
 ACCESS_KEYS = ("auth", "tokens_file")
 
 
+def _exit(message: str):
+    logger.error(message)
+    sys.exit(message)
+
+
 def load_defaults() -> dict:
     """Read config_defaults.toml from the package.
 
@@ -33,9 +38,7 @@ def load_defaults() -> dict:
         with resources.files(__package__).joinpath(DEFAULTS_FILE_NAME).open("rb") as f:
             return tomllib.load(f)
     except (OSError, tomllib.TOMLDecodeError) as error:
-        message = f"Cannot read the packaged defaults ({DEFAULTS_FILE_NAME}): {error}"
-        logger.error(message)
-        sys.exit(message)
+        _exit(f"Cannot read the packaged defaults ({DEFAULTS_FILE_NAME}): {error}")
 
 
 DEFAULTS = load_defaults()
@@ -66,22 +69,20 @@ def load_config(config_path: Path | None) -> dict:
         The parsed file, an empty dict without a path.
 
     Raises:
-        SystemExit: If the file does not exist or is not valid TOML.
+        SystemExit: If the file does not exist, is not valid TOML or has an unknown key.
     """
     if config_path is None:
         return {}
     if not config_path.is_file():
-        message = f"Config file not found: {config_path}"
-        logger.error(message)
-        sys.exit(message)
+        _exit(f"Config file not found: {config_path}")
     try:
         with open(config_path, "rb") as f:
             config = tomllib.load(f)
     except tomllib.TOMLDecodeError as error:
-        message = f"Invalid config file {config_path}: {error}"
-        logger.error(message)
-        sys.exit(message)
-    return _drop_access_settings(config)
+        _exit(f"Invalid config file {config_path}: {error}")
+    config = _drop_access_settings(config)
+    _check_config(config, config_path)
+    return config
 
 
 def _drop_access_settings(config: dict) -> dict:
@@ -113,37 +114,38 @@ def _warn_ignored(key: str):
     )
 
 
+def _check_config(config: dict, config_path: Path):
+    """Exit on an unknown section or key, so a typo does not go unnoticed.
+
+    Args:
+        config: The parsed config file without access settings.
+        config_path: Path of the file, for the message.
+
+    Raises:
+        SystemExit: On the first problem found.
+    """
+    for section, values in config.items():
+        if section not in DEFAULTS:
+            _exit(f"Unknown key '{section}' in {config_path}")
+        if not isinstance(values, dict):
+            _exit(f"'{section}' in {config_path} must be a table")
+        for key in values:
+            if key not in DEFAULTS[section]:
+                _exit(f"Unknown key '{section}.{key}' in {config_path}")
+
+
 def get_settings(config: dict) -> dict:
-    """Resolve every setting from config file, environment and defaults, in that order.
+    """Merge the config file into the defaults.
 
     Args:
         config: The parsed config file, as returned by load_config().
 
     Returns:
         All settings, keyed by section and name.
-
-    Raises:
-        SystemExit: If an environment variable has a value of the wrong type.
     """
-    settings = {}
-    for section, defaults in DEFAULTS.items():
-        file_section = config.get(section, {})
-        settings[section] = {}
-        for key, default in defaults.items():
-            env_name = f"{ENV_PREFIX}{section.upper()}_{key.upper()}"
-            if file_section.get(key) is not None:
-                value = file_section[key]
-            elif env_name in os.environ:
-                try:
-                    value = type(default)(os.environ[env_name])
-                except ValueError:
-                    message = f"{env_name} must be of type {type(default).__name__}"
-                    logger.error(message)
-                    sys.exit(message)
-            else:
-                value = default
-            settings[section][key] = value
-    return settings
+    return {
+        section: {**defaults, **config.get(section, {})} for section, defaults in DEFAULTS.items()
+    }
 
 
 def access_settings() -> tuple[str, str | None]:

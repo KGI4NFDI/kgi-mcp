@@ -12,7 +12,8 @@ sent only to the SPARQL URL of a registered graph, never to a URL from the agent
 ## Layout
 
 - `kgi_mcp/cli.py`: `serve` subcommand
-- `kgi_mcp/config.py`: config file, then environment, then `config_defaults.toml`
+- `kgi_mcp/config.py`: config file, then `config_defaults.toml`; access settings from the
+  environment
 - `kgi_mcp/fetch.py`: read a URL or a local file, `LoadError`
 - `kgi_mcp/registry.py`: load the registry with `registry_query.rq`
 - `kgi_mcp/monitor.py`: load `knowledge_graphs.yaml` of kgi-interop-monitor

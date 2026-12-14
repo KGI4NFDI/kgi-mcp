@@ -27,7 +27,8 @@ lives in pyproject.toml and CITATION.cff.
 - Read-only check for queries, automatic LIMIT, POST with GET fallback.
 - SELECT results capped at max_rows rows, also when the query has a higher LIMIT.
 - Bearer token access control for HTTP, tokens from a TOML file; open `/health`.
-- Settings from config file, environment and packaged defaults.
+- Settings from a config file and packaged defaults; unknown keys stop the
+  server. Access settings from the environment only.
 - Dockerfile and `compose.yaml` for running the HTTP server behind a reverse proxy.
 - Demo notebook in `examples/demo_agent/` with a small agent loop for any model behind an
   OpenAI-compatible API; dependency group `demo`.

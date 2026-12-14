@@ -2,7 +2,7 @@
 # SPDX-FileContributor: Benjamin Wolff
 # SPDX-License-Identifier: MIT
 
-"""Tests for resolving settings from config file, environment and packaged defaults."""
+"""Tests for resolving settings from the config file and the packaged defaults."""
 
 import logging
 import tomllib
@@ -21,34 +21,47 @@ from kgi_mcp.config import (
 EXAMPLE_FILE = Path(__file__).parent.parent / "config.toml.example"
 
 
-def test_defaults_without_file_or_environment():
+def write_config(tmp_path, text):
+    path = tmp_path / "config.toml"
+    path.write_text(text)
+    return path
+
+
+def test_defaults_without_file():
     assert get_settings({}) == DEFAULTS
 
 
-def test_environment_overrides_defaults(monkeypatch):
-    monkeypatch.setenv("KGI_MCP_SPARQL_TIMEOUT", "60")
-    monkeypatch.setenv("KGI_MCP_SERVER_HOST", "0.0.0.0")
-    settings = get_settings({})
-    assert settings["sparql"]["timeout"] == 60
+def test_file_overrides_defaults():
+    settings = get_settings({"sparql": {"timeout": 10}, "server": {"host": "0.0.0.0"}})
+    assert settings["sparql"]["timeout"] == 10
     assert settings["server"]["host"] == "0.0.0.0"
     assert settings["sparql"]["max_rows"] == DEFAULTS["sparql"]["max_rows"]
 
 
-def test_file_overrides_environment(monkeypatch):
-    monkeypatch.setenv("KGI_MCP_SPARQL_TIMEOUT", "60")
-    settings = get_settings({"sparql": {"timeout": 10}})
-    assert settings["sparql"]["timeout"] == 10
-
-
-def test_falsy_file_value_still_wins(monkeypatch):
-    monkeypatch.setenv("KGI_MCP_SPARQL_MAX_ROWS", "100")
+def test_falsy_file_value_still_wins():
     assert get_settings({"sparql": {"max_rows": 0}})["sparql"]["max_rows"] == 0
 
 
-def test_environment_value_of_wrong_type_exits(monkeypatch):
-    monkeypatch.setenv("KGI_MCP_SERVER_PORT", "abc")
-    with pytest.raises(SystemExit):
-        get_settings({})
+def test_old_environment_variable_ignored(monkeypatch):
+    monkeypatch.setenv("KGI_MCP_SPARQL_TIMEOUT", "60")
+    assert get_settings({}) == DEFAULTS
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("[sparq]\ntimeout = 5\n", "Unknown key 'sparq'"),
+        ("[sparql]\ntimout = 5\n", "Unknown key 'sparql.timout'"),
+        ("timeout = 5\n", "Unknown key 'timeout'"),
+        ("sparql = 5\n", "'sparql' in"),
+    ],
+)
+def test_bad_config_file_exits(tmp_path, text, expected):
+    path = write_config(tmp_path, text)
+    with pytest.raises(SystemExit) as raised:
+        load_config(path)
+    assert expected in str(raised.value)
+    assert str(path) in str(raised.value)
 
 
 def test_config_file_from_working_directory(monkeypatch, tmp_path):
@@ -92,6 +105,11 @@ def test_access_settings_from_environment(monkeypatch):
     assert access_settings() == ("none", "tokens.toml")
 
 
-def test_example_matches_defaults():
+def test_example_matches_defaults_except_transport():
     with open(EXAMPLE_FILE, "rb") as f:
-        assert tomllib.load(f) == DEFAULTS
+        example = tomllib.load(f)
+    assert example["server"].pop("transport") == "http"
+    assert DEFAULTS["server"]["transport"] == "stdio"
+    expected = {section: dict(values) for section, values in DEFAULTS.items()}
+    del expected["server"]["transport"]
+    assert example == expected
