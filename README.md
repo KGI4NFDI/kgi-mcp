@@ -140,9 +140,11 @@ docker run -d --name kgi-mcp --restart unless-stopped \
   kgi-mcp
 ```
 
-or with [`compose.yaml`](compose.yaml): `docker compose up -d`. Publishing the port on
-`127.0.0.1` only leaves HTTPS and the public host name to the reverse proxy, which forwards
-to `http://127.0.0.1:8000`.
+or with [`compose.yaml`](compose.yaml): `docker compose up -d --build`. `--build` rebuilds
+the image, so a code change is picked up; without it, compose reuses the existing image.
+
+Publishing the port on `127.0.0.1` only leaves HTTPS and the public host name to the reverse
+proxy, which forwards to `http://127.0.0.1:8000`.
 
 | Mount | Meaning |
 |---|---|
