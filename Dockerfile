@@ -19,11 +19,10 @@ RUN uv sync --frozen --no-dev --no-editable
 RUN groupadd --system --gid 10001 kgi \
     && useradd --system --uid 10001 --gid kgi --no-create-home kgi
 
-ENV PATH="/app/.venv/bin:$PATH" \
-    KGI_MCP_TOKENS_FILE=/config/tokens.toml
+ENV PATH="/app/.venv/bin:$PATH"
 
-# The server reads config.toml from its working directory, so a mounted
-# /config/config.toml is used without extra arguments.
+# The server reads config.toml and tokens.toml from its working directory, so mounted
+# files in /config are used without extra arguments.
 WORKDIR /config
 USER kgi
 EXPOSE 8000

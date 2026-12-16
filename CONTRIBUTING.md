@@ -5,13 +5,12 @@
 ```bash
 uv sync
 cp config.toml.example config.toml   # optional
-cp .env.example .env
 cp tokens.toml.example tokens.toml   # only for the HTTP transport
 ```
 
 **Never commit `.env`, `config.toml` or `tokens.toml`.** They are listed in `.gitignore`.
-Access settings (`KGI_MCP_AUTH`, `KGI_MCP_TOKENS_FILE`) belong in `.env` or the
-environment; in `config.toml` they are ignored with a warning.
+For local tests without tokens, set `mode = "none"` in the `[auth]` section of your
+`config.toml`.
 
 ## Checks
 

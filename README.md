@@ -77,13 +77,10 @@ config file stop the server with a message. See [`config.toml.example`](config.t
 for all settings. Source locations can be URLs or local file paths. The example sets
 `transport = "http"`, the usual setup here. Without a config file the server defaults to stdio.
 
-`.env` in the working directory is loaded at startup; variables already set in the shell
-take precedence. Access settings are read only from the environment:
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `KGI_MCP_TOKENS_FILE` | – | path to the token file |
-| `KGI_MCP_AUTH` | `token` | `token`, or `none` to switch off access control (local development only) |
+Access control is set in the `[auth]` section: `mode` is `token` (default) or `none`, and
+`tokens_file` is the token file, `tokens.toml` by default. A relative `tokens_file` is
+resolved against the folder of the config file, or the working directory without one. The
+server reads no environment variables.
 
 ## Access control
 
@@ -109,8 +106,10 @@ Place tokens into the token file:
 <the generated token> = "alice"
 ```
 
-Then point `KGI_MCP_TOKENS_FILE` to it, e.g. in `.env`. The HTTP server refuses to start
-without a token file unless `KGI_MCP_AUTH=none` is set.
+The server finds `tokens.toml` next to the config file, or in the working directory without
+one; set `tokens_file` in `[auth]` for another location. The HTTP server refuses to start
+without a usable token file unless `[auth]` has `mode = "none"`, which switches off access
+control and is meant for local development only.
 
 ## Running
 
@@ -150,8 +149,9 @@ to `http://127.0.0.1:8000`.
 | `/config/tokens.toml` | token file, required; must be readable by UID 10001, e.g. `sudo chown 10001 tokens.toml && chmod 400 tokens.toml` |
 | `/config/config.toml` | optional config file, picked up automatically |
 
-`KGI_MCP_TOKENS_FILE` is set to `/config/tokens.toml` in the image. Other settings go in
-the mounted `config.toml`; transport, host and port are fixed by the container's command.
+The container's working directory is `/config`, so the server finds both files there. Other
+settings go in the mounted `config.toml`; transport, host and port are fixed by the
+container's command.
 
 Tokens are read at startup. After editing the token file, restart the container:
 `docker restart kgi-mcp`. The registry is also loaded at startup, so a restart refreshes it
@@ -173,7 +173,7 @@ Any MCP client that supports Streamable HTTP and custom headers can connect:
 
 - URL: `https://<your-host>/mcp`
 - Header: `Authorization: Bearer <token>` (not needed if the server runs with
-  `KGI_MCP_AUTH=none`)
+  `mode = "none"` in `[auth]`)
 
 To try the tools without an AI client, use the MCP Inspector:
 

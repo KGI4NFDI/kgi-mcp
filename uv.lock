@@ -1416,7 +1416,6 @@ source = { editable = "." }
 dependencies = [
     { name = "fastmcp" },
     { name = "httpx" },
-    { name = "python-dotenv" },
     { name = "pyyaml" },
     { name = "rdflib" },
 ]
@@ -1444,7 +1443,6 @@ dev = [
 requires-dist = [
     { name = "fastmcp", specifier = ">=4.2.8,<5.0.0" },
     { name = "httpx", specifier = ">=0.28.1,<1.0.0" },
-    { name = "python-dotenv", specifier = ">=1.0.0,<2.0.0" },
     { name = "pyyaml", specifier = ">=6.0.2,<7.0.0" },
     { name = "rdflib", specifier = ">=7.0.0,<8.0.0" },
 ]

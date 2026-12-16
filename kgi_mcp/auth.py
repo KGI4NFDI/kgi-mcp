@@ -12,8 +12,6 @@ from pathlib import Path
 
 from fastmcp.server.auth import AccessToken, TokenVerifier
 
-from kgi_mcp.config import ENV_PREFIX, access_settings
-
 logger = logging.getLogger(__name__)
 
 
@@ -83,33 +81,30 @@ class TokenFileVerifier(TokenVerifier):
         return AccessToken(token=token, client_id=client_id, scopes=[])
 
 
-def build_auth(transport: str) -> TokenVerifier | None:
+def build_auth(transport: str, auth_settings: dict) -> TokenVerifier | None:
     """Return the token verifier for a transport, or None if no check applies.
 
     Args:
         transport: stdio or http.
+        auth_settings: The auth section of the settings.
 
     Returns:
-        A TokenFileVerifier for HTTP, None for stdio or with KGI_MCP_AUTH=none.
+        A TokenFileVerifier for HTTP, None for stdio or with auth.mode none.
 
     Raises:
-        SystemExit: If HTTP is started without a usable token file and without KGI_MCP_AUTH=none.
+        SystemExit: On an unknown auth.mode, or if HTTP has no usable token file.
     """
     if transport == "stdio":
         return None
-    mode, tokens_file = access_settings()
+    mode = auth_settings["mode"]
+    tokens_file = Path(auth_settings["tokens_file"])
     if mode == "none":
-        logger.warning(f"{ENV_PREFIX}AUTH=none: the HTTP server accepts requests without a token")
+        logger.warning("auth.mode is none: the HTTP server accepts requests without a token")
         return None
     if mode != "token":
-        _exit(f"{ENV_PREFIX}AUTH must be 'token' or 'none', not '{mode}'")
-    if tokens_file is None:
-        _exit(
-            f"The HTTP transport needs a token file: set {ENV_PREFIX}TOKENS_FILE, "
-            f"or {ENV_PREFIX}AUTH=none for local development"
-        )
+        _exit(f"auth.mode must be 'token' or 'none', not '{mode}'")
     try:
-        tokens = load_tokens(Path(tokens_file))
+        tokens = load_tokens(tokens_file)
     except TokenFileError as error:
         _exit(str(error))
     if not tokens:

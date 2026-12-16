@@ -6,22 +6,14 @@
 
 import copy
 import json
-import os
 from pathlib import Path
 
 import pytest
 
 from kgi_mcp.catalog import load_catalog
-from kgi_mcp.config import DEFAULTS, ENV_PREFIX
+from kgi_mcp.config import DEFAULTS
 
 DATA_DIR = Path(__file__).parent
-
-
-@pytest.fixture(autouse=True)
-def clean_environment(monkeypatch):
-    for name in list(os.environ):
-        if name.startswith(ENV_PREFIX):
-            monkeypatch.delenv(name)
 
 
 @pytest.fixture()

@@ -9,8 +9,6 @@ import logging
 import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
-
 from kgi_mcp.auth import build_auth
 from kgi_mcp.catalog import load_catalog
 from kgi_mcp.config import get_settings, load_config, resolve_config_path
@@ -75,7 +73,7 @@ def serve(args: argparse.Namespace):
         logger.info("No config file, using the packaged defaults")
     else:
         logger.info(f"Using config file {config_path}")
-    settings = get_settings(load_config(config_path))
+    settings = get_settings(load_config(config_path), config_path)
     server_settings = settings["server"]
     transport = args.transport or server_settings["transport"]
     if transport not in TRANSPORTS:
@@ -84,7 +82,7 @@ def serve(args: argparse.Namespace):
     port = args.port or server_settings["port"]
 
     # Check credentials before the slow source loading.
-    auth = build_auth(transport)
+    auth = build_auth(transport, settings["auth"])
     try:
         catalog = load_catalog(settings)
     except LoadError as error:
@@ -105,8 +103,6 @@ def run(argv: list[str] | None = None):
     Args:
         argv: Arguments without the program name, None for sys.argv.
     """
-    # Only .env in the working directory; variables already set in the shell win.
-    load_dotenv(Path.cwd() / ".env")
     init_logger()
     serve(parse_args(argv))
 

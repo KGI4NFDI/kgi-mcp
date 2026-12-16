@@ -61,36 +61,38 @@ async def test_health_without_token(catalog, settings):
     assert response.json()["monitor_loaded"] is True
 
 
-def test_http_refused_without_token_file():
-    with pytest.raises(SystemExit):
-        build_auth("http")
+def auth_settings(tokens_file, mode="token"):
+    return {"mode": mode, "tokens_file": tokens_file}
 
 
-def test_http_refused_with_missing_token_file(monkeypatch, tmp_path):
-    monkeypatch.setenv("KGI_MCP_TOKENS_FILE", str(tmp_path / "tokens.toml"))
-    with pytest.raises(SystemExit):
-        build_auth("http")
+def test_http_refused_with_missing_token_file(tmp_path):
+    with pytest.raises(SystemExit) as raised:
+        build_auth("http", auth_settings(tmp_path / "tokens.toml"))
+    assert "Cannot read token file" in str(raised.value)
 
 
-def test_http_refused_with_empty_token_file(monkeypatch, tmp_path):
+def test_http_refused_with_empty_token_file(tmp_path):
     tokens_file = tmp_path / "tokens.toml"
     tokens_file.write_text("[tokens]\n")
-    monkeypatch.setenv("KGI_MCP_TOKENS_FILE", str(tokens_file))
     with pytest.raises(SystemExit):
-        build_auth("http")
+        build_auth("http", auth_settings(tokens_file))
 
 
-def test_http_with_token_file(monkeypatch, tmp_path):
+def test_http_refused_with_unknown_mode(tmp_path):
+    with pytest.raises(SystemExit) as raised:
+        build_auth("http", auth_settings(tmp_path / "tokens.toml", mode="off"))
+    assert "auth.mode" in str(raised.value)
+
+
+def test_http_with_token_file(tmp_path):
     tokens_file = tmp_path / "tokens.toml"
     tokens_file.write_text(f'[tokens]\n{TOKEN} = "alice"\n')
-    monkeypatch.setenv("KGI_MCP_TOKENS_FILE", str(tokens_file))
-    assert isinstance(build_auth("http"), TokenFileVerifier)
+    assert isinstance(build_auth("http", auth_settings(tokens_file)), TokenFileVerifier)
 
 
-def test_http_open_with_auth_none(monkeypatch):
-    monkeypatch.setenv("KGI_MCP_AUTH", "none")
-    assert build_auth("http") is None
+def test_http_open_with_auth_none(tmp_path):
+    assert build_auth("http", auth_settings(tmp_path / "missing.toml", mode="none")) is None
 
 
-def test_stdio_needs_no_token():
-    assert build_auth("stdio") is None
+def test_stdio_needs_no_token(tmp_path):
+    assert build_auth("stdio", auth_settings(tmp_path / "missing.toml")) is None

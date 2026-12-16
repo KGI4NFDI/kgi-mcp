@@ -13,3 +13,7 @@ max_bytes = 50000
 transport = "stdio"
 host = "127.0.0.1"
 port = 8000
+
+[auth]
+mode = "token"
+tokens_file = "tokens.toml"

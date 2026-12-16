@@ -4,19 +4,12 @@
 
 """Tests for resolving settings from the config file and the packaged defaults."""
 
-import logging
 import tomllib
 from pathlib import Path
 
 import pytest
 
-from kgi_mcp.config import (
-    DEFAULTS,
-    access_settings,
-    get_settings,
-    load_config,
-    resolve_config_path,
-)
+from kgi_mcp.config import DEFAULTS, get_settings, load_config, resolve_config_path
 
 EXAMPLE_FILE = Path(__file__).parent.parent / "config.toml.example"
 
@@ -27,8 +20,14 @@ def write_config(tmp_path, text):
     return path
 
 
+def without_tokens_file(settings):
+    return {section: dict(values) for section, values in settings.items()} | {
+        "auth": {k: v for k, v in settings["auth"].items() if k != "tokens_file"}
+    }
+
+
 def test_defaults_without_file():
-    assert get_settings({}) == DEFAULTS
+    assert without_tokens_file(get_settings({})) == without_tokens_file(DEFAULTS)
 
 
 def test_file_overrides_defaults():
@@ -42,9 +41,29 @@ def test_falsy_file_value_still_wins():
     assert get_settings({"sparql": {"max_rows": 0}})["sparql"]["max_rows"] == 0
 
 
-def test_old_environment_variable_ignored(monkeypatch):
+def test_environment_variables_ignored(monkeypatch):
     monkeypatch.setenv("KGI_MCP_SPARQL_TIMEOUT", "60")
-    assert get_settings({}) == DEFAULTS
+    monkeypatch.setenv("KGI_MCP_AUTH", "none")
+    settings = get_settings({})
+    assert settings["sparql"]["timeout"] == DEFAULTS["sparql"]["timeout"]
+    assert settings["auth"]["mode"] == "token"
+
+
+def test_tokens_file_relative_to_working_directory(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    assert get_settings({})["auth"]["tokens_file"] == tmp_path / "tokens.toml"
+
+
+def test_tokens_file_relative_to_config_file(tmp_path):
+    config_path = tmp_path / "etc" / "config.toml"
+    settings = get_settings({"auth": {"tokens_file": "secrets/tokens.toml"}}, config_path)
+    assert settings["auth"]["tokens_file"] == tmp_path / "etc" / "secrets" / "tokens.toml"
+
+
+def test_absolute_tokens_file_kept(tmp_path):
+    tokens_file = tmp_path / "tokens.toml"
+    settings = get_settings({"auth": {"tokens_file": str(tokens_file)}}, Path("/elsewhere/c.toml"))
+    assert settings["auth"]["tokens_file"] == tokens_file
 
 
 @pytest.mark.parametrize(
@@ -88,21 +107,9 @@ def test_invalid_config_file_exits(tmp_path):
         load_config(path)
 
 
-def test_access_settings_in_config_file_ignored(tmp_path, caplog):
-    path = tmp_path / "config.toml"
-    path.write_text('auth = "none"\n\n[server]\nport = 9000\ntokens_file = "tokens.toml"\n')
-    with caplog.at_level(logging.WARNING, logger="kgi_mcp.config"):
-        config = load_config(path)
-    assert config == {"server": {"port": 9000}}
-    assert "'auth'" in caplog.text
-    assert "'server.tokens_file'" in caplog.text
-
-
-def test_access_settings_from_environment(monkeypatch):
-    assert access_settings() == ("token", None)
-    monkeypatch.setenv("KGI_MCP_AUTH", " None ")
-    monkeypatch.setenv("KGI_MCP_TOKENS_FILE", "tokens.toml")
-    assert access_settings() == ("none", "tokens.toml")
+def test_auth_settings_read_from_config_file(tmp_path):
+    path = write_config(tmp_path, '[auth]\nmode = "none"\ntokens_file = "t.toml"\n')
+    assert load_config(path) == {"auth": {"mode": "none", "tokens_file": "t.toml"}}
 
 
 def test_example_matches_defaults_except_transport():

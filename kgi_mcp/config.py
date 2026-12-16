@@ -2,10 +2,9 @@
 # SPDX-FileContributor: Benjamin Wolff
 # SPDX-License-Identifier: MIT
 
-"""Resolve settings from config.toml and the defaults; access settings from the environment."""
+"""Resolve settings from config.toml and the packaged defaults."""
 
 import logging
-import os
 import sys
 import tomllib
 from importlib import resources
@@ -15,9 +14,6 @@ logger = logging.getLogger(__name__)
 
 CONFIG_FILE_NAME = "config.toml"
 DEFAULTS_FILE_NAME = "config_defaults.toml"
-ENV_PREFIX = "KGI_MCP_"
-# Access settings come from the environment only, see access_settings().
-ACCESS_KEYS = ("auth", "tokens_file")
 
 
 def _exit(message: str):
@@ -80,45 +76,15 @@ def load_config(config_path: Path | None) -> dict:
             config = tomllib.load(f)
     except tomllib.TOMLDecodeError as error:
         _exit(f"Invalid config file {config_path}: {error}")
-    config = _drop_access_settings(config)
     _check_config(config, config_path)
     return config
-
-
-def _drop_access_settings(config: dict) -> dict:
-    """Remove access settings from a parsed config file, with a warning.
-
-    Args:
-        config: The parsed config file.
-
-    Returns:
-        The config without access settings.
-    """
-    cleaned = {}
-    for key, value in config.items():
-        if key in ACCESS_KEYS:
-            _warn_ignored(key)
-            continue
-        if isinstance(value, dict):
-            for sub_key in [k for k in value if k in ACCESS_KEYS]:
-                _warn_ignored(f"{key}.{sub_key}")
-            value = {k: v for k, v in value.items() if k not in ACCESS_KEYS}
-        cleaned[key] = value
-    return cleaned
-
-
-def _warn_ignored(key: str):
-    logger.warning(
-        f"Ignoring '{key}' in the config file: access settings are read only from "
-        f"{ENV_PREFIX}AUTH and {ENV_PREFIX}TOKENS_FILE."
-    )
 
 
 def _check_config(config: dict, config_path: Path):
     """Exit on an unknown section or key, so a typo does not go unnoticed.
 
     Args:
-        config: The parsed config file without access settings.
+        config: The parsed config file.
         config_path: Path of the file, for the message.
 
     Raises:
@@ -134,26 +100,20 @@ def _check_config(config: dict, config_path: Path):
                 _exit(f"Unknown key '{section}.{key}' in {config_path}")
 
 
-def get_settings(config: dict) -> dict:
+def get_settings(config: dict, config_path: Path | None = None) -> dict:
     """Merge the config file into the defaults.
 
     Args:
         config: The parsed config file, as returned by load_config().
+        config_path: Path of the config file, None if there is none.
 
     Returns:
-        All settings, keyed by section and name.
+        All settings, keyed by section and name; auth.tokens_file as a Path.
     """
-    return {
+    settings = {
         section: {**defaults, **config.get(section, {})} for section, defaults in DEFAULTS.items()
     }
-
-
-def access_settings() -> tuple[str, str | None]:
-    """Read the access settings from the environment.
-
-    Returns:
-        The auth mode (lower case, default token) and the token file path or None.
-    """
-    mode = os.environ.get(f"{ENV_PREFIX}AUTH", "token").strip().lower()
-    tokens_file = os.environ.get(f"{ENV_PREFIX}TOKENS_FILE") or None
-    return mode, tokens_file
+    # A relative token file lies next to the config file, so --config works from any directory.
+    base = config_path.parent if config_path is not None else Path.cwd()
+    settings["auth"]["tokens_file"] = base / settings["auth"]["tokens_file"]
+    return settings

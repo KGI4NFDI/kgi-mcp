@@ -1,5 +1,5 @@
 # tokens.toml.example
-# Copy to tokens.toml (or any path) and point KGI_MCP_TOKENS_FILE to it.
+# Copy to tokens.toml next to config.toml, or set tokens_file in its [auth] section.
 # One line per client: <token> = "<client id>". Never commit the real file.
 # Create a token with: python -c "import secrets; print(secrets.token_urlsafe(32))"
 
