@@ -47,7 +47,7 @@ def load_registry(location: str, timeout: float) -> dict[str, dict[str, list[str
         text = fetch_text(
             location,
             timeout,
-            form={"query": load_query()},
+            query=load_query(),
             headers={"Accept": "application/sparql-results+json"},
         )
     else:

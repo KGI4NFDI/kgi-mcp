@@ -25,14 +25,14 @@ def is_remote(location: str) -> bool:
 
 
 def fetch_text(
-    location: str, timeout: float, form: dict | None = None, headers: dict | None = None
+    location: str, timeout: float, query: str | None = None, headers: dict | None = None
 ) -> str:
     """Fetch a URL, or read a local file.
 
     Args:
         location: URL or local file path.
         timeout: Seconds to wait for a remote location.
-        form: Form data; if given, a URL is requested with POST.
+        query: SPARQL query; if given, a URL is requested with POST.
         headers: Extra request headers.
 
     Returns:
@@ -49,10 +49,11 @@ def fetch_text(
     headers = {"User-Agent": USER_AGENT, **(headers or {})}
     try:
         with httpx.Client(timeout=timeout, follow_redirects=True) as client:
-            if form is None:
+            if query is None:
                 response = client.get(location, headers=headers)
             else:
-                response = client.post(location, data=form, headers=headers)
+                # The SPARQL protocol sends a query by POST as the form field query.
+                response = client.post(location, data={"query": query}, headers=headers)
             response.raise_for_status()
     except httpx.HTTPError as error:
         raise LoadError(f"Cannot load {location}: {error}")
