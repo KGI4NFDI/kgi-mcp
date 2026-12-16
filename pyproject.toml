@@ -52,7 +52,7 @@ dev = [
 ]
 
 [project.scripts]
-kgi-mcp = "kgi_mcp.cli:run"
+kgi-mcp = "kgi_mcp.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.14,<0.14"]

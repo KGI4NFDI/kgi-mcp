@@ -4,7 +4,7 @@
 
 """Entry point for python -m kgi_mcp."""
 
-from kgi_mcp.cli import run
+from kgi_mcp.cli import main
 
 if __name__ == "__main__":
-    run()
+    main()

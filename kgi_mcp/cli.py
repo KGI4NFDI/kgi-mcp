@@ -59,15 +59,17 @@ def init_logger(level: str = "INFO"):
     logging.getLogger("mcp.server.streamable_http").setLevel(logging.WARNING)
 
 
-def serve(args: argparse.Namespace):
-    """Load the catalog and run the server until it is stopped.
+def main(argv: list[str] | None = None):
+    """Run the kgi-mcp server until it is stopped.
 
     Args:
-        args: The parsed arguments.
+        argv: Arguments without the program name, None for sys.argv.
 
     Raises:
         SystemExit: On a bad configuration, missing credentials or an unreachable registry.
     """
+    init_logger()
+    args = parse_args(argv)
     config_path = resolve_config_path(args.config)
     if config_path is None:
         logger.info("No config file, using the packaged defaults")
@@ -95,17 +97,3 @@ def serve(args: argparse.Namespace):
         mcp.run(transport="stdio", show_banner=False)
     else:
         mcp.run(transport="http", host=host, port=port, show_banner=False, **HTTP_OPTIONS)
-
-
-def run(argv: list[str] | None = None):
-    """Entry point of the kgi-mcp command.
-
-    Args:
-        argv: Arguments without the program name, None for sys.argv.
-    """
-    init_logger()
-    serve(parse_args(argv))
-
-
-if __name__ == "__main__":
-    run()
