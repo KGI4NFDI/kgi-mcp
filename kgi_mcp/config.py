@@ -21,6 +21,26 @@ def _exit(message: str):
     sys.exit(message)
 
 
+def _check_config(config: dict, config_path: Path):
+    """Exit on an unknown section or key, so a typo does not go unnoticed.
+
+    Args:
+        config: The parsed config file.
+        config_path: Path of the file, for the message.
+
+    Raises:
+        SystemExit: On the first problem found.
+    """
+    for section, values in config.items():
+        if section not in DEFAULTS:
+            _exit(f"Unknown key '{section}' in {config_path}")
+        if not isinstance(values, dict):
+            _exit(f"'{section}' in {config_path} must be a table")
+        for key in values:
+            if key not in DEFAULTS[section]:
+                _exit(f"Unknown key '{section}.{key}' in {config_path}")
+
+
 def load_defaults() -> dict:
     """Read config_defaults.toml from the package.
 
@@ -78,26 +98,6 @@ def load_config(config_path: Path | None) -> dict:
         _exit(f"Invalid config file {config_path}: {error}")
     _check_config(config, config_path)
     return config
-
-
-def _check_config(config: dict, config_path: Path):
-    """Exit on an unknown section or key, so a typo does not go unnoticed.
-
-    Args:
-        config: The parsed config file.
-        config_path: Path of the file, for the message.
-
-    Raises:
-        SystemExit: On the first problem found.
-    """
-    for section, values in config.items():
-        if section not in DEFAULTS:
-            _exit(f"Unknown key '{section}' in {config_path}")
-        if not isinstance(values, dict):
-            _exit(f"'{section}' in {config_path} must be a table")
-        for key in values:
-            if key not in DEFAULTS[section]:
-                _exit(f"Unknown key '{section}.{key}' in {config_path}")
 
 
 def get_settings(config: dict, config_path: Path | None = None) -> dict:

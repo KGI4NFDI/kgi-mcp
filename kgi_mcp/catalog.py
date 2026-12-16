@@ -86,6 +86,15 @@ class Catalog:
     )
 
 
+def _first(values: list[str] | None) -> str | None:
+    return values[0] if values else None
+
+
+def _sort_key(kg_id: str) -> tuple:
+    # KGR2 before KGR10
+    return tuple(int(part) if part.isdigit() else part for part in re.split(r"([0-9]+)", kg_id))
+
+
 def summarize(graph: KnowledgeGraph) -> KnowledgeGraphSummary:
     """Return the fields of a graph needed to choose it.
 
@@ -131,15 +140,6 @@ def wikidata_id(value: str) -> str:
     if value.startswith(("http://www.wikidata.org/entity/", "https://www.wikidata.org/entity/")):
         return local_name(value)
     return value
-
-
-def _first(values: list[str] | None) -> str | None:
-    return values[0] if values else None
-
-
-def _sort_key(kg_id: str) -> tuple:
-    # KGR2 before KGR10
-    return tuple(int(part) if part.isdigit() else part for part in re.split(r"([0-9]+)", kg_id))
 
 
 def merge(registry: dict[str, dict], monitor: dict[str, dict] | None) -> dict[str, KnowledgeGraph]:

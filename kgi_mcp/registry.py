@@ -9,7 +9,7 @@ import logging
 from collections import defaultdict
 from importlib import resources
 
-from kgi_mcp.fetch import LoadError, fetch_text, is_remote
+from kgi_mcp.fetch import LoadError, fetch_text, is_remote, query_endpoint
 
 logger = logging.getLogger(__name__)
 
@@ -44,12 +44,7 @@ def load_registry(location: str, timeout: float) -> dict[str, dict[str, list[str
         LoadError: If the endpoint fails or returns no usable result.
     """
     if is_remote(location):
-        text = fetch_text(
-            location,
-            timeout,
-            query=load_query(),
-            headers={"Accept": "application/sparql-results+json"},
-        )
+        text = query_endpoint(location, load_query(), timeout)
     else:
         text = fetch_text(location, timeout)
     try:

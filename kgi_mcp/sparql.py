@@ -60,6 +60,21 @@ class PreparedQuery:
     max_rows: int
 
 
+def _term(binding: dict) -> str:
+    value = binding.get("value", "")
+    if binding.get("xml:lang"):
+        return f"{value}@{binding['xml:lang']}"
+    if binding.get("type") == "bnode":
+        return f"_:{value}"
+    return value
+
+
+def _graph_text(text: str, max_bytes: int) -> str:
+    if len(text) <= max_bytes:
+        return text
+    return f"{text[:max_bytes]}\n# truncated after {max_bytes} characters\n"
+
+
 def strip_prologue(query: str) -> str:
     """Return the query without leading PREFIX and BASE declarations and comments.
 
@@ -109,21 +124,6 @@ def prepare_query(query: str, max_rows: int) -> PreparedQuery:
         # On a new line, so a trailing comment cannot swallow it.
         query = f"{query.rstrip()}\nLIMIT {max_rows}"
     return PreparedQuery(query, form, max_rows)
-
-
-def _term(binding: dict) -> str:
-    value = binding.get("value", "")
-    if binding.get("xml:lang"):
-        return f"{value}@{binding['xml:lang']}"
-    if binding.get("type") == "bnode":
-        return f"_:{value}"
-    return value
-
-
-def _graph_text(text: str, max_bytes: int) -> str:
-    if len(text) <= max_bytes:
-        return text
-    return f"{text[:max_bytes]}\n# truncated after {max_bytes} characters\n"
 
 
 def parse_response(response: httpx.Response, prepared: PreparedQuery, max_bytes: int):

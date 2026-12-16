@@ -15,6 +15,29 @@ class LoadError(Exception):
     """Data could not be fetched or has an unexpected format."""
 
 
+def _request(method: str, url: str, timeout: float, **kwargs) -> str:
+    """Send an HTTP request and return the response body.
+
+    Args:
+        method: GET or POST.
+        url: The URL.
+        timeout: Seconds to wait for the answer.
+        **kwargs: Passed to httpx, e.g. data or headers.
+
+    Raises:
+        LoadError: If the request fails or the status is an error.
+    """
+    try:
+        with httpx.Client(
+            timeout=timeout, follow_redirects=True, headers={"User-Agent": USER_AGENT}
+        ) as client:
+            response = client.request(method, url, **kwargs)
+            response.raise_for_status()
+    except httpx.HTTPError as error:
+        raise LoadError(f"Cannot load {url}: {error}")
+    return response.text
+
+
 def is_remote(location: str) -> bool:
     """True if location is an HTTP(S) URL.
 
@@ -24,16 +47,12 @@ def is_remote(location: str) -> bool:
     return location.startswith(("http://", "https://"))
 
 
-def fetch_text(
-    location: str, timeout: float, query: str | None = None, headers: dict | None = None
-) -> str:
-    """Fetch a URL, or read a local file.
+def fetch_text(location: str, timeout: float) -> str:
+    """Fetch a URL with GET, or read a local file.
 
     Args:
         location: URL or local file path.
-        timeout: Seconds to wait for a remote location.
-        query: SPARQL query; if given, a URL is requested with POST.
-        headers: Extra request headers.
+        timeout: Seconds to wait for a URL.
 
     Returns:
         The response body or the file content.
@@ -41,20 +60,30 @@ def fetch_text(
     Raises:
         LoadError: If the request fails or the file cannot be read.
     """
-    if not is_remote(location):
-        try:
-            return Path(location).read_text(encoding="utf-8")
-        except OSError as error:
-            raise LoadError(f"Cannot read {location}: {error.strerror}")
-    headers = {"User-Agent": USER_AGENT, **(headers or {})}
+    if is_remote(location):
+        return _request("GET", location, timeout)
     try:
-        with httpx.Client(timeout=timeout, follow_redirects=True) as client:
-            if query is None:
-                response = client.get(location, headers=headers)
-            else:
-                # The SPARQL protocol sends a query by POST as the form field query.
-                response = client.post(location, data={"query": query}, headers=headers)
-            response.raise_for_status()
-    except httpx.HTTPError as error:
-        raise LoadError(f"Cannot load {location}: {error}")
-    return response.text
+        return Path(location).read_text(encoding="utf-8")
+    except OSError as error:
+        raise LoadError(f"Cannot read {location}: {error.strerror}")
+
+
+def query_endpoint(url: str, query: str, timeout: float) -> str:
+    """Send a SPARQL query by POST and return the JSON result as text.
+
+    Args:
+        url: SPARQL endpoint.
+        query: The query.
+        timeout: Seconds to wait for the endpoint.
+
+    Raises:
+        LoadError: If the request fails.
+    """
+    # The SPARQL protocol sends a query by POST as the form field query.
+    return _request(
+        "POST",
+        url,
+        timeout,
+        data={"query": query},
+        headers={"Accept": "application/sparql-results+json"},
+    )

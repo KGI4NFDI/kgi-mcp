@@ -19,6 +19,11 @@ class TokenFileError(Exception):
     """The token file is missing, unreadable or malformed."""
 
 
+def _exit(message: str):
+    logger.error(message)
+    sys.exit(message)
+
+
 def load_tokens(path: Path) -> dict[str, str]:
     """Read the [tokens] table of a token file.
 
@@ -111,8 +116,3 @@ def build_auth(transport: str, auth_settings: dict) -> TokenVerifier | None:
         _exit(f"Token file {tokens_file} lists no tokens")
     logger.info(f"Loaded {len(tokens)} client tokens from {tokens_file}")
     return TokenFileVerifier(tokens)
-
-
-def _exit(message: str):
-    logger.error(message)
-    sys.exit(message)
