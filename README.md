@@ -196,6 +196,9 @@ OpenAI-compatible API. Setup and configuration are explained in the notebook.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). `make audit` runs formatting, lint and tests with coverage.
 
+There is deliberately no `AGENTS.md`: recent studies found that such context files tend to lower
+the success rate of coding agents and raise their cost.
+
 ## License
 
 Source code: MIT. Documentation: CC-BY-4.0. Configuration and trivial files: CC0-1.0.

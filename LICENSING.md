@@ -8,7 +8,7 @@ Source code, meaning all Python files in `kgi_mcp/` and `tests/` and the noteboo
 this; in the notebook it is at the top of the first code cell. The [`LICENSE`](LICENSE) file in the repository root is an identical
 copy, kept there so that hosting platforms detect the license.
 
-Documentation, meaning the README, CHANGELOG, CONTRIBUTING, AGENTS and this file, is
+Documentation, meaning the README, CHANGELOG, CONTRIBUTING and this file, is
 licensed under the Creative Commons Attribution 4.0 International License
 ([`LICENSES/CC-BY-4.0.txt`](LICENSES/CC-BY-4.0.txt)).
 
