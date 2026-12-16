@@ -4,7 +4,6 @@
 
 """The MCP server: tools for choosing and querying knowledge graphs, and /health."""
 
-import logging
 from typing import Annotated
 
 import httpx
@@ -18,8 +17,6 @@ from starlette.responses import JSONResponse
 from kgi_mcp import __version__
 from kgi_mcp.catalog import Catalog, KnowledgeGraph, KnowledgeGraphSummary, summarize
 from kgi_mcp.sparql import QueryError, SparqlError, prepare_query, run_query
-
-logger = logging.getLogger(__name__)
 
 INSTRUCTIONS = """\
 This server gives access to the research knowledge graphs of the KGI4NFDI registry \
