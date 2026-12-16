@@ -17,8 +17,8 @@ environment; in `config.toml` they are ignored with a warning.
 
 ```bash
 make test                   # pytest
-make formatting             # black, rewriting files
-make check-formatting       # black, check only
+make formatting             # isort and black, rewriting files
+make check-formatting       # isort and black, check only
 make check-code             # flake8
 make check-coverage         # pytest with coverage
 make check-coverage-report  # same, plus missing lines and an HTML report in htmlcov/
@@ -38,7 +38,8 @@ The demo notebook in `examples/demo_agent/` has its own dependency group
 
 ## Code style
 
-- black, line length 99; flake8 with max line length 120 and E203 ignored.
+- black, line length 99; isort with the black profile; flake8 with max line length 120 and
+  E203 ignored.
 - Every Python file starts with the SPDX header and a one-sentence module docstring:
 
   ```python

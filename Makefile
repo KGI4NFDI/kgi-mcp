@@ -2,9 +2,11 @@ test:
 	uv run pytest tests/
 
 formatting:
+	uv run isort .
 	uv run black .
 
 check-formatting:
+	uv run isort . --check-only
 	uv run black . --check
 
 check-code:

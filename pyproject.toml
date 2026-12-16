@@ -46,6 +46,7 @@ dev = [
     "pytest-asyncio>=1.4.0,<2.0.0",
     "pytest-httpserver>=1.1.0,<2.0.0",
     "black>=26.1.0,<27.0.0",
+    "isort>=9.0.2,<10.0.0",
     "flake8>=7.1.0,<8.0.0",
     "coverage>=7.18.0,<8.0.0",
     "pytest-cov>=7.1.0,<8.0.0",
@@ -64,6 +65,11 @@ module-root = ""
 [tool.black]
 line-length = 99
 extend-exclude = "^/examples/"
+
+[tool.isort]
+profile = "black"
+line_length = 99
+extend_skip = ["examples"]
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"
