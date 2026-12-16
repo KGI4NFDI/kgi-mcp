@@ -73,7 +73,6 @@ extend_skip = ["examples"]
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"
 
-[tool.coverage.report]
-exclude_also = [
-    "if __name__ == .__main__.:",
-]
+[tool.coverage.run]
+# Covered by the end-to-end test, which runs it in a separate process.
+omit = ["kgi_mcp/__main__.py"]
