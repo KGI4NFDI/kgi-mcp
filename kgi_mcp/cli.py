@@ -2,7 +2,7 @@
 # SPDX-FileContributor: Benjamin Wolff
 # SPDX-License-Identifier: MIT
 
-"""Command line interface: the serve subcommand."""
+"""Command line interface of the kgi-mcp server."""
 
 import argparse
 import logging
@@ -35,12 +35,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         prog="kgi-mcp",
         description="MCP server for the knowledge graphs of the KGI4NFDI registry.",
     )
-    commands = parser.add_subparsers(dest="command", required=True)
-    serve = commands.add_parser("serve", help="Run the MCP server")
-    serve.add_argument("--transport", choices=TRANSPORTS, help="stdio (default) or http")
-    serve.add_argument("--host", help="Address to bind for HTTP, default 127.0.0.1")
-    serve.add_argument("--port", type=int, help="Port for HTTP, default 8000")
-    serve.add_argument(
+    parser.add_argument("--transport", choices=TRANSPORTS, help="stdio (default) or http")
+    parser.add_argument("--host", help="Address to bind for HTTP, default 127.0.0.1")
+    parser.add_argument("--port", type=int, help="Port for HTTP, default 8000")
+    parser.add_argument(
         "--config",
         type=Path,
         help="Path to a config file, defaults to config.toml in the working directory",
@@ -67,7 +65,7 @@ def serve(args: argparse.Namespace):
     """Load the catalog and run the server until it is stopped.
 
     Args:
-        args: The parsed serve arguments.
+        args: The parsed arguments.
 
     Raises:
         SystemExit: On a bad configuration, missing credentials or an unreachable registry.
@@ -110,9 +108,7 @@ def run(argv: list[str] | None = None):
     # Only .env in the working directory; variables already set in the shell win.
     load_dotenv(Path.cwd() / ".env")
     init_logger()
-    args = parse_args(argv)
-    if args.command == "serve":
-        serve(args)
+    serve(parse_args(argv))
 
 
 if __name__ == "__main__":

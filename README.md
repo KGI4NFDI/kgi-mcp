@@ -1,7 +1,7 @@
 # kgi-mcp
 
 [![Python](https://img.shields.io/badge/python-3.13%2B-blue.svg)](https://www.python.org/)
-[![Coverage](https://img.shields.io/badge/coverage-78%25-yellowgreen.svg)](CONTRIBUTING.md#checks)
+[![Coverage](https://img.shields.io/badge/coverage-79%25-yellowgreen.svg)](CONTRIBUTING.md#checks)
 [![License: MIT](https://img.shields.io/badge/code%20license-MIT-green.svg)](LICENSE)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://black.readthedocs.io/)
 
@@ -27,7 +27,7 @@ uv sync
 Or run it without a clone:
 
 ```bash
-uvx --from "git+https://gitlab.zbmed.de/wolff/nl2sparql.git" kgi-mcp serve --transport http --port 8000
+uvx --from "git+https://gitlab.zbmed.de/wolff/nl2sparql.git" kgi-mcp --transport http --port 8000
 ```
 
 Python 3.13 or newer is required.
@@ -72,7 +72,7 @@ Settings are resolved in this order, first match wins:
    `--config` (a given path that does not exist is an error)
 2. the defaults in [`kgi_mcp/config_defaults.toml`](kgi_mcp/config_defaults.toml)
 
-The `serve` arguments `--transport`, `--host` and `--port` override both. Unknown keys in the
+The command-line options `--transport`, `--host` and `--port` override both. Unknown keys in the
 config file stop the server with a message. See [`config.toml.example`](config.toml.example)
 for all settings. Source locations can be URLs or local file paths. The example sets
 `transport = "http"`, the usual setup here. Without a config file the server defaults to stdio.
@@ -116,11 +116,11 @@ without a token file unless `KGI_MCP_AUTH=none` is set.
 
 ```bash
 # start server (HTTP)
-uv run kgi-mcp serve --transport http --host 0.0.0.0 --port 8000
+uv run kgi-mcp --transport http --host 0.0.0.0 --port 8000
 # use settings from config file
-uv run kgi-mcp serve --config path/to/config.toml
+uv run kgi-mcp --config path/to/config.toml
 # local use (stdio)
-uv run kgi-mcp serve --transport stdio
+uv run kgi-mcp --transport stdio
 ```
 
 Inside the activated `.venv`, `kgi-mcp` works without `uv run`.
