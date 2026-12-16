@@ -1,7 +1,7 @@
 # kgi-mcp
 
 [![Python](https://img.shields.io/badge/python-3.13%2B-blue.svg)](https://www.python.org/)
-[![Coverage](https://img.shields.io/badge/coverage-79%25-yellowgreen.svg)](CONTRIBUTING.md#checks)
+[![Coverage](https://img.shields.io/badge/coverage-90%25-brightgreen.svg)](CONTRIBUTING.md#checks)
 [![License: MIT](https://img.shields.io/badge/code%20license-MIT-green.svg)](LICENSE)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://black.readthedocs.io/)
 
