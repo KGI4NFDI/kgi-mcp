@@ -119,7 +119,6 @@ def sparql_url(entry: dict) -> str | None:
     Args:
         entry: A monitor entry, or a dict with the registry's endpoint value.
     """
-    # Same rule as KnowledgeGraph.probe_url in kgi-interop-monitor.
     return http_url(entry.get("endpoint_url")) or http_url(entry.get("endpoint"))
 
 
@@ -140,7 +139,7 @@ def _first(values: list[str] | None) -> str | None:
 
 def _sort_key(kg_id: str) -> tuple:
     # KGR2 before KGR10
-    return tuple(int(part) if part.isdigit() else part for part in re.split(r"(\d+)", kg_id))
+    return tuple(int(part) if part.isdigit() else part for part in re.split(r"([0-9]+)", kg_id))
 
 
 def merge(registry: dict[str, dict], monitor: dict[str, dict] | None) -> dict[str, KnowledgeGraph]:
