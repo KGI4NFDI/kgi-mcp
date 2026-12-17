@@ -1,0 +1,41 @@
+name: Audit
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-slim
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.14"]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up uv and Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Run the audit
+        run: make audit
+
+      # Coverage counts differ slightly between Python versions, so the badge follows 3.14,
+      # the version in .python-version. The package is the same for both.
+      - name: Check the coverage badge is up to date
+        if: matrix.python-version == '3.14'
+        run: git diff --exit-code README.md
+
+      - name: Build the package
+        if: matrix.python-version == '3.14'
+        run: uv build
+
+      - name: Check the package metadata
+        if: matrix.python-version == '3.14'
+        run: uvx twine check --strict dist/*

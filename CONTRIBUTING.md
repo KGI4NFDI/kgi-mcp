@@ -25,11 +25,14 @@ make coverage-badge         # check-coverage, then update the coverage badge in 
 make audit                  # check-formatting + check-code + coverage-badge
 ```
 
-`make audit` must pass before a change is merged. It runs `coverage-badge` last, which
-rewrites the percentage and its colour in the README from the coverage run that just
-happened. If that leaves the README modified, commit it along with your change. The tests
-need no network: `pytest-httpserver` stands in for the registry, the monitor file and graph
-endpoints.
+`make audit` must pass before a change is merged. The
+[Audit workflow](.github/workflows/audit.yml) runs it on GitHub for every push and pull
+request, on Python 3.13 and 3.14, and also checks the coverage badge and the package build.
+
+`make audit` runs `coverage-badge` last, which rewrites the percentage and its colour in the
+README from the coverage run that just happened. If that leaves the README modified, commit
+it along with your change. The tests need no network: `pytest-httpserver` stands in for the
+registry, the monitor file and graph endpoints.
 
 The demo notebook in `examples/demo_agent/` has its own dependency group
 (`uv sync --group demo`) and is not part of the checks. Commit it without outputs: run
