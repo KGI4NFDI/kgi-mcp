@@ -17,33 +17,6 @@ class AuthError(Exception):
     """Access control cannot be set up from the settings."""
 
 
-def load_tokens(path: Path) -> dict[str, str]:
-    """Read the [tokens] table of a token file.
-
-    Args:
-        path: The token file.
-
-    Returns:
-        Client ID per token.
-
-    Raises:
-        AuthError: If the file cannot be read, has no [tokens] table or non-string values.
-    """
-    try:
-        with open(path, "rb") as f:
-            data = tomllib.load(f)
-    except OSError as error:
-        raise AuthError(f"Cannot read token file {path}: {error.strerror}")
-    except tomllib.TOMLDecodeError as error:
-        raise AuthError(f"Invalid TOML in token file {path}: {error}")
-    tokens = data.get("tokens")
-    if not isinstance(tokens, dict):
-        raise AuthError(f"Token file {path} has no [tokens] table")
-    if not all(isinstance(client_id, str) for client_id in tokens.values()):
-        raise AuthError(f"Token file {path}: every client ID must be a string")
-    return tokens
-
-
 class TokenFileVerifier(TokenVerifier):
     """Accepts the bearer tokens listed in the token file.
 
@@ -72,6 +45,33 @@ class TokenFileVerifier(TokenVerifier):
             return None
         logger.info(f"Request from client {client_id}")
         return AccessToken(token=token, client_id=client_id, scopes=[])
+
+
+def load_tokens(path: Path) -> dict[str, str]:
+    """Read the [tokens] table of a token file.
+
+    Args:
+        path: The token file.
+
+    Returns:
+        Client ID per token.
+
+    Raises:
+        AuthError: If the file cannot be read, has no [tokens] table or non-string values.
+    """
+    try:
+        with open(path, "rb") as f:
+            data = tomllib.load(f)
+    except OSError as error:
+        raise AuthError(f"Cannot read token file {path}: {error.strerror}")
+    except tomllib.TOMLDecodeError as error:
+        raise AuthError(f"Invalid TOML in token file {path}: {error}")
+    tokens = data.get("tokens")
+    if not isinstance(tokens, dict):
+        raise AuthError(f"Token file {path} has no [tokens] table")
+    if not all(isinstance(client_id, str) for client_id in tokens.values()):
+        raise AuthError(f"Token file {path}: every client ID must be a string")
+    return tokens
 
 
 def build_auth(auth_settings: dict) -> TokenVerifier | None:
