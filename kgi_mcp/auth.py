@@ -86,21 +86,15 @@ class TokenFileVerifier(TokenVerifier):
         return AccessToken(token=token, client_id=client_id, scopes=[])
 
 
-def build_auth(transport: str, auth_settings: dict) -> TokenVerifier | None:
-    """Return the token verifier for a transport, or None if no check applies.
+def build_auth(auth_settings: dict) -> TokenVerifier | None:
+    """Return the token verifier for the HTTP server, or None with auth.mode none.
 
     Args:
-        transport: stdio or http.
         auth_settings: The auth section of the settings.
 
-    Returns:
-        A TokenFileVerifier for HTTP, None for stdio or with auth.mode none.
-
     Raises:
-        SystemExit: On an unknown auth.mode, or if HTTP has no usable token file.
+        SystemExit: On an unknown auth.mode, or without a usable token file.
     """
-    if transport == "stdio":
-        return None
     mode = auth_settings["mode"]
     tokens_file = Path(auth_settings["tokens_file"])
     if mode == "none":

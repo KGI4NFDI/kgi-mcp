@@ -83,8 +83,8 @@ def main(argv: list[str] | None = None):
     host = args.host or server_settings["host"]
     port = args.port or server_settings["port"]
 
-    # Check credentials before the slow source loading.
-    auth = build_auth(transport, settings["auth"])
+    # Check credentials before the slow source loading; stdio is started by the client itself.
+    auth = build_auth(settings["auth"]) if transport == "http" else None
     try:
         catalog = load_catalog(settings)
     except LoadError as error:

@@ -67,7 +67,7 @@ def auth_settings(tokens_file, mode="token"):
 
 def test_http_refused_with_missing_token_file(tmp_path):
     with pytest.raises(SystemExit) as raised:
-        build_auth("http", auth_settings(tmp_path / "tokens.toml"))
+        build_auth(auth_settings(tmp_path / "tokens.toml"))
     assert "Cannot read token file" in str(raised.value)
 
 
@@ -75,24 +75,20 @@ def test_http_refused_with_empty_token_file(tmp_path):
     tokens_file = tmp_path / "tokens.toml"
     tokens_file.write_text("[tokens]\n")
     with pytest.raises(SystemExit):
-        build_auth("http", auth_settings(tokens_file))
+        build_auth(auth_settings(tokens_file))
 
 
 def test_http_refused_with_unknown_mode(tmp_path):
     with pytest.raises(SystemExit) as raised:
-        build_auth("http", auth_settings(tmp_path / "tokens.toml", mode="off"))
+        build_auth(auth_settings(tmp_path / "tokens.toml", mode="off"))
     assert "auth.mode" in str(raised.value)
 
 
 def test_http_with_token_file(tmp_path):
     tokens_file = tmp_path / "tokens.toml"
     tokens_file.write_text(f'[tokens]\n{TOKEN} = "alice"\n')
-    assert isinstance(build_auth("http", auth_settings(tokens_file)), TokenFileVerifier)
+    assert isinstance(build_auth(auth_settings(tokens_file)), TokenFileVerifier)
 
 
 def test_http_open_with_auth_none(tmp_path):
-    assert build_auth("http", auth_settings(tmp_path / "missing.toml", mode="none")) is None
-
-
-def test_stdio_needs_no_token(tmp_path):
-    assert build_auth("stdio", auth_settings(tmp_path / "missing.toml")) is None
+    assert build_auth(auth_settings(tmp_path / "missing.toml", mode="none")) is None

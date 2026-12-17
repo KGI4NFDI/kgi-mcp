@@ -29,3 +29,6 @@ venv/
 .env
 config.toml
 tokens.toml
+
+# Temporary files
+tmp/
