@@ -11,6 +11,8 @@ authors:
     email: wolff@zbmed.de
     affiliation: ZB MED – Information Centre for Life Sciences
 version: 0.1.0
+repository-code: "https://github.com/KGI4NFDI/kgi-mcp"
+url: "https://github.com/KGI4NFDI/kgi-mcp"
 license: MIT
 keywords:
   - mcp

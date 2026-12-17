@@ -27,7 +27,7 @@ uv sync
 Or run it without a clone:
 
 ```bash
-uvx --from "git+https://gitlab.zbmed.de/wolff/nl2sparql.git" kgi-mcp --transport http --port 8000
+uvx --from "git+https://github.com/KGI4NFDI/kgi-mcp.git" kgi-mcp --transport http --port 8000
 ```
 
 Python 3.13 or newer is required.
@@ -62,7 +62,8 @@ first, since the server provides no schema information yet.
    file cannot be loaded, the server logs a warning and uses the registry's endpoint values.
 
 Both are merged by registry ID (`KGR1`, `KGR7`, ...). A graph's SPARQL URL is the monitor's
-`endpoint_url` if set, otherwise its endpoint if that is an HTTP(S) URL, otherwise none.
+`endpoint_url` if set, otherwise the registered endpoint if that is an HTTP(S) URL,
+otherwise none.
 
 ## Configuration
 

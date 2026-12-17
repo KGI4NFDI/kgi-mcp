@@ -27,8 +27,9 @@ make audit                  # check-formatting + check-code + coverage-badge
 
 `make audit` must pass before a change is merged. It runs `coverage-badge` last, which
 rewrites the percentage and its colour in the README from the coverage run that just
-happened. If that leaves the README modified, commit it along with your change. The tests need no network:
-`pytest-httpserver` stands in for the registry, the monitor file and graph endpoints.
+happened. If that leaves the README modified, commit it along with your change. The tests
+need no network: `pytest-httpserver` stands in for the registry, the monitor file and graph
+endpoints.
 
 The demo notebook in `examples/demo_agent/` has its own dependency group
 (`uv sync --group demo`) and is not part of the checks. Commit it without outputs: run
@@ -49,11 +50,24 @@ The demo notebook in `examples/demo_agent/` has its own dependency group
   """Load the registry metadata from its SPARQL endpoint."""
   ```
 
+  There is one `SPDX-FileContributor` line per person. When you make a substantial change to
+  an existing file, add your name in a new line below the existing ones:
+
+  ```python
+  # SPDX-FileContributor: Jane Doe
+  # SPDX-FileContributor: Your Name
+  ```
+
+  For the notebook, the header is in `demo_agent.ipynb.license` next to it.
+
 - Google-style docstrings for public classes and functions, kept short: one summary line,
   a few words per Args, Returns and Raises entry.
 - Comment only the non-obvious why. No Markdown in comments or docstrings.
 - One logger per module: `logger = logging.getLogger(__name__)`.
 - Project files are TOML, read with `tomllib`. YAML is read only for the monitor file.
+- Data files the package reads, such as queries and default settings, go into
+  `kgi_mcp/resources/` and are read with `importlib.resources`, so that they are also found
+  in an installed package.
 
 ## Tests
 
