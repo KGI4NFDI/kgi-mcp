@@ -9,7 +9,7 @@ from importlib import resources
 from pathlib import Path
 
 CONFIG_FILE_NAME = "config.toml"
-DEFAULTS_FILE_NAME = "config_defaults.toml"
+DEFAULTS_FILE = resources.files(__package__).joinpath("resources", "config_defaults.toml")
 
 
 class ConfigError(Exception):
@@ -46,10 +46,10 @@ def load_defaults() -> dict:
         ConfigError: If the file is missing or broken.
     """
     try:
-        with resources.files(__package__).joinpath(DEFAULTS_FILE_NAME).open("rb") as f:
+        with DEFAULTS_FILE.open("rb") as f:
             return tomllib.load(f)
     except (OSError, tomllib.TOMLDecodeError) as error:
-        raise ConfigError(f"Cannot read the packaged defaults ({DEFAULTS_FILE_NAME}): {error}")
+        raise ConfigError(f"Cannot read the packaged defaults ({DEFAULTS_FILE.name}): {error}")
 
 
 DEFAULTS = load_defaults()

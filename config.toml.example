@@ -1,11 +1,11 @@
 # config.toml
 # Copy this file to config.toml and adjust it. Without a config file the defaults in
-# kgi_mcp/config_defaults.toml apply.
+# kgi_mcp/resources/config_defaults.toml apply.
 # Unknown keys stop the server with a message.
 
 [registry]
 # SPARQL endpoint of the KGI4NFDI registry, or a local file with a SPARQL JSON result
-# of kgi_mcp/registry_query.rq
+# of kgi_mcp/resources/registry.rq
 sparql_url = "https://sparql.kgi.services.base4nfdi.de/api/"
 
 [monitor]

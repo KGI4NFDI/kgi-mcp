@@ -13,12 +13,12 @@ from kgi_mcp.fetch import LoadError, fetch_text, is_remote, query_endpoint
 
 logger = logging.getLogger(__name__)
 
-QUERY_FILE_NAME = "registry_query.rq"
+QUERY_FILE = resources.files(__package__).joinpath("resources", "registry.rq")
 
 
 def load_query() -> str:
     """Return the packaged registry query."""
-    return resources.files(__package__).joinpath(QUERY_FILE_NAME).read_text(encoding="utf-8")
+    return QUERY_FILE.read_text(encoding="utf-8")
 
 
 def local_name(iri: str) -> str:

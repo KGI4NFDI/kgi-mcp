@@ -54,8 +54,8 @@ first, since the server provides no schema information yet.
 
 1. **Registry metadata** (required): the registry's SPARQL endpoint,
    `https://sparql.kgi.services.base4nfdi.de/api/`, queried with
-   [`kgi_mcp/registry_query.rq`](kgi_mcp/registry_query.rq). If it cannot be loaded, the
-   server does not start.
+   [`kgi_mcp/resources/registry.rq`](kgi_mcp/resources/registry.rq). If it cannot be loaded,
+   the server does not start.
 2. **Working SPARQL URLs** (optional): `knowledge_graphs.yaml` of kgi-interop-monitor. The
    registry often records a query web page instead of the SPARQL protocol URL; the monitor
    stores the URL that actually answers. It also supplies readable consortium names. If the
@@ -70,7 +70,8 @@ Settings are resolved in this order, first match wins:
 
 1. a TOML config file: `config.toml` in the working directory or the path given with
    `--config` (a given path that does not exist is an error)
-2. the defaults in [`kgi_mcp/config_defaults.toml`](kgi_mcp/config_defaults.toml)
+2. the defaults in
+   [`kgi_mcp/resources/config_defaults.toml`](kgi_mcp/resources/config_defaults.toml)
 
 The command-line options `--transport`, `--host` and `--port` override both. Unknown keys in the
 config file stop the server with a message. See [`config.toml.example`](config.toml.example)
