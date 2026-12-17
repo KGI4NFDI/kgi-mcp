@@ -4,7 +4,6 @@
 
 """Bearer token checks for the HTTP transport, with tokens from a TOML file."""
 
-import hmac
 import logging
 import tomllib
 from pathlib import Path
@@ -49,7 +48,7 @@ class TokenFileVerifier(TokenVerifier):
     """Accepts the bearer tokens listed in the token file.
 
     Attributes:
-        tokens: Client ID per token, the tokens stored as bytes for compare_digest.
+        tokens: Client ID per token.
     """
 
     def __init__(self, tokens: dict[str, str]):
@@ -59,7 +58,7 @@ class TokenFileVerifier(TokenVerifier):
             tokens: Client ID per token, as returned by load_tokens().
         """
         super().__init__()
-        self.tokens = {token.encode(): client_id for token, client_id in tokens.items()}
+        self.tokens = tokens
 
     async def verify_token(self, token: str) -> AccessToken | None:
         """Return an access token for a known bearer token, else None.
@@ -67,13 +66,7 @@ class TokenFileVerifier(TokenVerifier):
         Args:
             token: The bearer token from the request.
         """
-        # compare_digest takes only ASCII strings, but any bytes, whatever the client sends.
-        given = token.encode()
-        client_id = None
-        # Compare against every entry so the timing does not reveal which one matched.
-        for known, known_client in self.tokens.items():
-            if hmac.compare_digest(given, known):
-                client_id = known_client
+        client_id = self.tokens.get(token)
         if client_id is None:
             logger.warning("Rejected a request with an unknown token")
             return None
