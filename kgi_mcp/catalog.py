@@ -88,6 +88,7 @@ class Catalog:
 
 
 def _first(values: list[str] | None) -> str | None:
+    # RDF allows several values per field, e.g. titles in two languages; keep one.
     return values[0] if values else None
 
 
@@ -123,15 +124,6 @@ def http_url(value) -> str | None:
     return None
 
 
-def sparql_url(entry: dict) -> str | None:
-    """Return the SPARQL URL of a graph, or None.
-
-    Args:
-        entry: A monitor entry, or a dict with the registry's endpoint value.
-    """
-    return http_url(entry.get("endpoint_url")) or http_url(entry.get("endpoint"))
-
-
 def wikidata_id(value: str) -> str:
     """Return the Q-ID of a Wikidata IRI; other values unchanged.
 
@@ -156,15 +148,12 @@ def merge(registry: dict[str, dict], monitor: dict[str, dict] | None) -> dict[st
     graphs = {}
     for kg_id in sorted(registry, key=_sort_key):
         fields = registry[kg_id]
-        entry = (monitor or {}).get(kg_id)
+        entry = (monitor or {}).get(kg_id, {})
         registered_endpoint = _first(fields.get("endpoint"))
         consortia = [wikidata_id(v) for v in fields.get("consortium", [])]
-        if entry is not None:
-            url = sparql_url(entry)
-            consortium = entry.get("consortium") or ", ".join(consortia) or None
-        else:
-            url = sparql_url({"endpoint": registered_endpoint})
-            consortium = ", ".join(consortia) or None
+        # The monitor's endpoint_url is the URL that answered; the registry often lists a web page.
+        url = http_url(entry.get("endpoint_url")) or http_url(registered_endpoint)
+        consortium = entry.get("consortium") or ", ".join(consortia) or None
         graphs[kg_id] = KnowledgeGraph(
             id=kg_id,
             title=_first(fields.get("name")) or kg_id,
