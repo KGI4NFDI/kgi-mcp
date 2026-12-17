@@ -93,7 +93,7 @@ def _first(values: list[str] | None) -> str | None:
 
 
 def _sort_key(kg_id: str) -> tuple:
-    # KGR2 before KGR10
+    # Sort KG registry IDs by number, so KGR2 comes before KGR10.
     return tuple(int(part) if part.isdigit() else part for part in re.split(r"([0-9]+)", kg_id))
 
 
@@ -136,7 +136,7 @@ def wikidata_id(value: str) -> str:
 
 
 def merge(registry: dict[str, dict], monitor: dict[str, dict] | None) -> dict[str, KnowledgeGraph]:
-    """Merge registry fields and monitor entries by registry ID.
+    """Merge the registry and monitor data by registry ID.
 
     Args:
         registry: Fields per graph, from load_registry().
@@ -147,24 +147,24 @@ def merge(registry: dict[str, dict], monitor: dict[str, dict] | None) -> dict[st
     """
     graphs = {}
     for kg_id in sorted(registry, key=_sort_key):
-        fields = registry[kg_id]
-        entry = (monitor or {}).get(kg_id, {})
-        registered_endpoint = _first(fields.get("endpoint"))
-        consortia = [wikidata_id(v) for v in fields.get("consortium", [])]
+        registry_kg = registry[kg_id]
+        monitor_kg = (monitor or {}).get(kg_id, {})
+        registered_endpoint = _first(registry_kg.get("endpoint"))
+        consortia = [wikidata_id(v) for v in registry_kg.get("consortium", [])]
         # The monitor's endpoint_url is the URL that answered; the registry often lists a web page.
-        url = http_url(entry.get("endpoint_url")) or http_url(registered_endpoint)
-        consortium = entry.get("consortium") or ", ".join(consortia) or None
+        url = http_url(monitor_kg.get("endpoint_url")) or http_url(registered_endpoint)
+        consortium = monitor_kg.get("consortium") or ", ".join(consortia) or None
         graphs[kg_id] = KnowledgeGraph(
             id=kg_id,
-            title=_first(fields.get("name")) or kg_id,
-            description=_first(fields.get("description")),
-            website=_first(fields.get("website")),
+            title=_first(registry_kg.get("name")) or kg_id,
+            description=_first(registry_kg.get("description")),
+            website=_first(registry_kg.get("website")),
             consortium=consortium,
-            institutions=[wikidata_id(v) for v in fields.get("institution", [])],
-            contacts=[wikidata_id(v) for v in fields.get("contact", [])],
-            ontologies=fields.get("ontologies", []),
-            api_urls=fields.get("api", []),
-            dump_urls=fields.get("dumps", []),
+            institutions=[wikidata_id(v) for v in registry_kg.get("institution", [])],
+            contacts=[wikidata_id(v) for v in registry_kg.get("contact", [])],
+            ontologies=registry_kg.get("ontologies", []),
+            api_urls=registry_kg.get("api", []),
+            dump_urls=registry_kg.get("dumps", []),
             registered_endpoint=registered_endpoint,
             sparql_url=url,
         )
