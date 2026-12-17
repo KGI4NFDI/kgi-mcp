@@ -110,9 +110,9 @@ def create_server(catalog: Catalog, settings: dict, auth: TokenVerifier | None =
         fixed.
         """
         record = find(kg_id)
-        url = record["sparql_url"]
+        url = record.sparql_url
         if url is None:
-            raise ToolError(f"{record['id']} ({record['title']}) has no known SPARQL endpoint.")
+            raise ToolError(f"{record.id} ({record.title}) has no known SPARQL endpoint.")
         rows = min(max(max_rows, 1), sparql_settings["max_rows"])
         try:
             prepared = prepare_query(query, rows)

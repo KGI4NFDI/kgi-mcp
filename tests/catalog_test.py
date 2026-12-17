@@ -17,19 +17,19 @@ def test_all_registry_graphs_loaded(catalog):
 
 def test_endpoint_url_overrides_endpoint(catalog):
     kgr9 = catalog.graphs["KGR9"]
-    assert kgr9["registered_endpoint"] == "https://www.govdata.de/web/guest/sparql-assistent"
-    assert kgr9["sparql_url"] == "https://www.govdata.de/sparql"
+    assert kgr9.registered_endpoint == "https://www.govdata.de/web/guest/sparql-assistent"
+    assert kgr9.sparql_url == "https://www.govdata.de/sparql"
 
 
 def test_prose_endpoint_has_no_sparql_url(catalog):
     kgr11 = catalog.graphs["KGR11"]
-    assert kgr11["registered_endpoint"] == "not available anymore"
-    assert kgr11["sparql_url"] is None
+    assert kgr11.registered_endpoint == "not available anymore"
+    assert kgr11.sparql_url is None
 
 
 def test_consortium_label_from_monitor(catalog):
-    assert catalog.graphs["KGR4"]["consortium"] == "NFDI4DataScience"
-    assert catalog.graphs["KGR4"]["institutions"] == ["Q1485220"]
+    assert catalog.graphs["KGR4"].consortium == "NFDI4DataScience"
+    assert catalog.graphs["KGR4"].institutions == ["Q1485220"]
 
 
 def test_registry_only(settings, tmp_path):
@@ -38,11 +38,11 @@ def test_registry_only(settings, tmp_path):
     assert not catalog.monitor_loaded
     assert len(catalog.graphs) == 5
     # Without the monitor the registered query page is all there is.
-    assert catalog.graphs["KGR9"]["sparql_url"] == (
+    assert catalog.graphs["KGR9"].sparql_url == (
         "https://www.govdata.de/web/guest/sparql-assistent"
     )
-    assert catalog.graphs["KGR11"]["sparql_url"] is None
-    assert catalog.graphs["KGR4"]["consortium"] == "Q108542422"
+    assert catalog.graphs["KGR11"].sparql_url is None
+    assert catalog.graphs["KGR4"].consortium == "Q108542422"
 
 
 def test_registry_unavailable(settings, tmp_path):

@@ -29,7 +29,7 @@ def server(catalog, settings, httpserver):
     httpserver.expect_request("/claimskg/sparql", method="POST").respond_with_json(
         SELECT_RESULT, content_type="application/sparql-results+json"
     )
-    catalog.graphs["KGR4"]["sparql_url"] = httpserver.url_for("/claimskg/sparql")
+    catalog.graphs["KGR4"].sparql_url = httpserver.url_for("/claimskg/sparql")
     return create_server(catalog, settings)
 
 

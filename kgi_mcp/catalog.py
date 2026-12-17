@@ -8,7 +8,6 @@ import logging
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import TypedDict
 
 from kgi_mcp.fetch import LoadError
 from kgi_mcp.monitor import load_monitor
@@ -17,7 +16,8 @@ from kgi_mcp.registry import load_registry, local_name
 logger = logging.getLogger(__name__)
 
 
-class KnowledgeGraph(TypedDict):
+@dataclass
+class KnowledgeGraph:
     """One knowledge graph, merged from the registry and the monitor file.
 
     Attributes:
@@ -49,7 +49,8 @@ class KnowledgeGraph(TypedDict):
     sparql_url: str | None
 
 
-class KnowledgeGraphSummary(TypedDict):
+@dataclass
+class KnowledgeGraphSummary:
     """Short description of a knowledge graph, for choosing one.
 
     Attributes:
@@ -102,12 +103,12 @@ def summarize(graph: KnowledgeGraph) -> KnowledgeGraphSummary:
         graph: A merged record.
     """
     return KnowledgeGraphSummary(
-        id=graph["id"],
-        title=graph["title"],
-        description=graph["description"],
-        consortium=graph["consortium"],
-        website=graph["website"],
-        has_sparql_endpoint=graph["sparql_url"] is not None,
+        id=graph.id,
+        title=graph.title,
+        description=graph.description,
+        consortium=graph.consortium,
+        website=graph.website,
+        has_sparql_endpoint=graph.sparql_url is not None,
     )
 
 
