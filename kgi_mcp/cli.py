@@ -9,9 +9,9 @@ import logging
 import sys
 from pathlib import Path
 
-from kgi_mcp.auth import build_auth
+from kgi_mcp.auth import AuthError, build_auth
 from kgi_mcp.catalog import load_catalog
-from kgi_mcp.config import get_settings, load_config, resolve_config_path
+from kgi_mcp.config import ConfigError, get_settings, load_config, resolve_config_path
 from kgi_mcp.fetch import LoadError
 from kgi_mcp.server import HTTP_OPTIONS, create_server
 
@@ -75,22 +75,21 @@ def main(argv: list[str] | None = None):
         logger.info("No config file, using the packaged defaults")
     else:
         logger.info(f"Using config file {config_path}")
-    settings = get_settings(load_config(config_path), config_path)
-    server_settings = settings["server"]
-    transport = args.transport or server_settings["transport"]
-    if transport not in TRANSPORTS:
-        sys.exit(f"Unknown transport '{transport}', use one of: {', '.join(TRANSPORTS)}")
-    host = args.host or server_settings["host"]
-    port = args.port or server_settings["port"]
-
-    # Check credentials before the slow source loading; stdio is started by the client itself.
-    auth = build_auth(settings["auth"]) if transport == "http" else None
     try:
+        settings = get_settings(load_config(config_path), config_path)
+        transport = args.transport or settings["server"]["transport"]
+        if transport not in TRANSPORTS:
+            raise ConfigError(
+                f"Unknown transport '{transport}', use one of: {', '.join(TRANSPORTS)}"
+            )
+        # Check credentials before the slow source loading; stdio is started by the client.
+        auth = build_auth(settings["auth"]) if transport == "http" else None
         catalog = load_catalog(settings)
-    except LoadError as error:
-        message = f"Cannot load the registry, not starting: {error}"
-        logger.error(message)
-        sys.exit(message)
+    except (ConfigError, AuthError, LoadError) as error:
+        logger.error(f"Not starting: {error}")
+        sys.exit(1)
+    host = args.host or settings["server"]["host"]
+    port = args.port or settings["server"]["port"]
     mcp = create_server(catalog, settings, auth)
 
     if transport == "stdio":

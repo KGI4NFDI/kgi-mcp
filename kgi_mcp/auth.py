@@ -6,7 +6,6 @@
 
 import hmac
 import logging
-import sys
 import tomllib
 from pathlib import Path
 
@@ -15,13 +14,8 @@ from fastmcp.server.auth import AccessToken, TokenVerifier
 logger = logging.getLogger(__name__)
 
 
-class TokenFileError(Exception):
-    """The token file is missing, unreadable or malformed."""
-
-
-def _exit(message: str):
-    logger.error(message)
-    sys.exit(message)
+class AuthError(Exception):
+    """Access control cannot be set up from the settings."""
 
 
 def load_tokens(path: Path) -> dict[str, str]:
@@ -34,20 +28,20 @@ def load_tokens(path: Path) -> dict[str, str]:
         Client ID per token.
 
     Raises:
-        TokenFileError: If the file cannot be read, has no [tokens] table or non-string values.
+        AuthError: If the file cannot be read, has no [tokens] table or non-string values.
     """
     try:
         with open(path, "rb") as f:
             data = tomllib.load(f)
     except OSError as error:
-        raise TokenFileError(f"Cannot read token file {path}: {error.strerror}")
+        raise AuthError(f"Cannot read token file {path}: {error.strerror}")
     except tomllib.TOMLDecodeError as error:
-        raise TokenFileError(f"Invalid TOML in token file {path}: {error}")
+        raise AuthError(f"Invalid TOML in token file {path}: {error}")
     tokens = data.get("tokens")
     if not isinstance(tokens, dict):
-        raise TokenFileError(f"Token file {path} has no [tokens] table")
+        raise AuthError(f"Token file {path} has no [tokens] table")
     if not all(isinstance(client_id, str) for client_id in tokens.values()):
-        raise TokenFileError(f"Token file {path}: every client ID must be a string")
+        raise AuthError(f"Token file {path}: every client ID must be a string")
     return tokens
 
 
@@ -55,7 +49,7 @@ class TokenFileVerifier(TokenVerifier):
     """Accepts the bearer tokens listed in the token file.
 
     Attributes:
-        tokens: Client ID per token.
+        tokens: Client ID per token, the tokens stored as bytes for compare_digest.
     """
 
     def __init__(self, tokens: dict[str, str]):
@@ -73,6 +67,7 @@ class TokenFileVerifier(TokenVerifier):
         Args:
             token: The bearer token from the request.
         """
+        # compare_digest takes only ASCII strings, but any bytes, whatever the client sends.
         given = token.encode()
         client_id = None
         # Compare against every entry so the timing does not reveal which one matched.
@@ -93,7 +88,7 @@ def build_auth(auth_settings: dict) -> TokenVerifier | None:
         auth_settings: The auth section of the settings.
 
     Raises:
-        SystemExit: On an unknown auth.mode, or without a usable token file.
+        AuthError: On an unknown auth.mode, or without a usable token file.
     """
     mode = auth_settings["mode"]
     tokens_file = Path(auth_settings["tokens_file"])
@@ -101,12 +96,9 @@ def build_auth(auth_settings: dict) -> TokenVerifier | None:
         logger.warning("auth.mode is none: the HTTP server accepts requests without a token")
         return None
     if mode != "token":
-        _exit(f"auth.mode must be 'token' or 'none', not '{mode}'")
-    try:
-        tokens = load_tokens(tokens_file)
-    except TokenFileError as error:
-        _exit(str(error))
+        raise AuthError(f"auth.mode must be 'token' or 'none', not '{mode}'")
+    tokens = load_tokens(tokens_file)
     if not tokens:
-        _exit(f"Token file {tokens_file} lists no tokens")
+        raise AuthError(f"Token file {tokens_file} lists no tokens")
     logger.info(f"Loaded {len(tokens)} client tokens from {tokens_file}")
     return TokenFileVerifier(tokens)

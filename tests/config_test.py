@@ -9,7 +9,13 @@ from pathlib import Path
 
 import pytest
 
-from kgi_mcp.config import DEFAULTS, get_settings, load_config, resolve_config_path
+from kgi_mcp.config import (
+    DEFAULTS,
+    ConfigError,
+    get_settings,
+    load_config,
+    resolve_config_path,
+)
 
 EXAMPLE_FILE = Path(__file__).parent.parent / "config.toml.example"
 
@@ -75,9 +81,9 @@ def test_absolute_tokens_file_kept(tmp_path):
         ("sparql = 5\n", "'sparql' in"),
     ],
 )
-def test_bad_config_file_exits(tmp_path, text, expected):
+def test_bad_config_file_rejected(tmp_path, text, expected):
     path = write_config(tmp_path, text)
-    with pytest.raises(SystemExit) as raised:
+    with pytest.raises(ConfigError) as raised:
         load_config(path)
     assert expected in str(raised.value)
     assert str(path) in str(raised.value)
@@ -95,15 +101,15 @@ def test_given_path_passed_through_unchanged(tmp_path):
     assert resolve_config_path(path) == path
 
 
-def test_missing_config_file_exits(tmp_path):
-    with pytest.raises(SystemExit):
+def test_missing_config_file_rejected(tmp_path):
+    with pytest.raises(ConfigError):
         load_config(tmp_path / "missing.toml")
 
 
-def test_invalid_config_file_exits(tmp_path):
+def test_invalid_config_file_rejected(tmp_path):
     path = tmp_path / "config.toml"
     path.write_text("[sparql\ntimeout = ")
-    with pytest.raises(SystemExit):
+    with pytest.raises(ConfigError):
         load_config(path)
 
 

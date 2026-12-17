@@ -96,25 +96,31 @@ def test_command_line_overrides_config_file(write_config, tokens_file, fake_serv
     assert (kwargs["transport"], kwargs["host"], kwargs["port"]) == ("http", "0.0.0.0", 9100)
 
 
-def test_http_without_token_file_exits_before_loading(write_config, data_server, fake_server):
+def test_http_without_token_file_exits_before_loading(
+    write_config, data_server, fake_server, caplog
+):
     with pytest.raises(SystemExit) as raised:
         cli.main(["--config", str(write_config()), "--transport", "http"])
-    assert "Cannot read token file" in str(raised.value)
+    assert raised.value.code == 1
+    assert "Not starting: Cannot read token file" in caplog.text
     assert data_server.log == []
     assert fake_server == []
 
 
-def test_unknown_transport_in_config_file_exits(write_config, fake_server):
+def test_unknown_transport_in_config_file_exits(write_config, fake_server, caplog):
     config = write_config('[server]\ntransport = "sse"\n')
     with pytest.raises(SystemExit) as raised:
         cli.main(["--config", str(config)])
-    assert "Unknown transport 'sse'" in str(raised.value)
+    assert raised.value.code == 1
+    assert "Unknown transport 'sse'" in caplog.text
 
 
-def test_unreachable_registry_exits(tmp_path, fake_server):
+def test_unreachable_registry_exits(tmp_path, fake_server, caplog):
     config = tmp_path / "config.toml"
     config.write_text(f'[registry]\nsparql_url = "{tmp_path / "missing.json"}"\n')
     with pytest.raises(SystemExit) as raised:
         cli.main(["--config", str(config), "--transport", "stdio"])
-    assert "Cannot load the registry" in str(raised.value)
+    assert raised.value.code == 1
+    assert "Not starting: Cannot read" in caplog.text
+    assert "missing.json" in caplog.text
     assert fake_server == []

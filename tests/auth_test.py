@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 import httpx
 import pytest
 
-from kgi_mcp.auth import TokenFileVerifier, build_auth
+from kgi_mcp.auth import AuthError, TokenFileVerifier, build_auth
 from kgi_mcp.server import HTTP_OPTIONS, create_server
 
 TOKEN = "s3cr3t-token_for-tests"
@@ -66,7 +66,7 @@ def auth_settings(tokens_file, mode="token"):
 
 
 def test_http_refused_with_missing_token_file(tmp_path):
-    with pytest.raises(SystemExit) as raised:
+    with pytest.raises(AuthError) as raised:
         build_auth(auth_settings(tmp_path / "tokens.toml"))
     assert "Cannot read token file" in str(raised.value)
 
@@ -74,12 +74,12 @@ def test_http_refused_with_missing_token_file(tmp_path):
 def test_http_refused_with_empty_token_file(tmp_path):
     tokens_file = tmp_path / "tokens.toml"
     tokens_file.write_text("[tokens]\n")
-    with pytest.raises(SystemExit):
+    with pytest.raises(AuthError):
         build_auth(auth_settings(tokens_file))
 
 
 def test_http_refused_with_unknown_mode(tmp_path):
-    with pytest.raises(SystemExit) as raised:
+    with pytest.raises(AuthError) as raised:
         build_auth(auth_settings(tmp_path / "tokens.toml", mode="off"))
     assert "auth.mode" in str(raised.value)
 

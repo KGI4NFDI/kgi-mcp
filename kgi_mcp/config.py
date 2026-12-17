@@ -4,41 +4,36 @@
 
 """Resolve settings from config.toml and the packaged defaults."""
 
-import logging
-import sys
 import tomllib
 from importlib import resources
 from pathlib import Path
-
-logger = logging.getLogger(__name__)
 
 CONFIG_FILE_NAME = "config.toml"
 DEFAULTS_FILE_NAME = "config_defaults.toml"
 
 
-def _exit(message: str):
-    logger.error(message)
-    sys.exit(message)
+class ConfigError(Exception):
+    """The configuration is missing, broken or has an unknown key."""
 
 
 def _check_config(config: dict, config_path: Path):
-    """Exit on an unknown section or key, so a typo does not go unnoticed.
+    """Reject an unknown section or key, so a typo does not go unnoticed.
 
     Args:
         config: The parsed config file.
         config_path: Path of the file, for the message.
 
     Raises:
-        SystemExit: On the first problem found.
+        ConfigError: On the first problem found.
     """
     for section, values in config.items():
         if section not in DEFAULTS:
-            _exit(f"Unknown key '{section}' in {config_path}")
+            raise ConfigError(f"Unknown key '{section}' in {config_path}")
         if not isinstance(values, dict):
-            _exit(f"'{section}' in {config_path} must be a table")
+            raise ConfigError(f"'{section}' in {config_path} must be a table")
         for key in values:
             if key not in DEFAULTS[section]:
-                _exit(f"Unknown key '{section}.{key}' in {config_path}")
+                raise ConfigError(f"Unknown key '{section}.{key}' in {config_path}")
 
 
 def load_defaults() -> dict:
@@ -48,13 +43,13 @@ def load_defaults() -> dict:
         The defaults, keyed by section.
 
     Raises:
-        SystemExit: If the file is missing or broken.
+        ConfigError: If the file is missing or broken.
     """
     try:
         with resources.files(__package__).joinpath(DEFAULTS_FILE_NAME).open("rb") as f:
             return tomllib.load(f)
     except (OSError, tomllib.TOMLDecodeError) as error:
-        _exit(f"Cannot read the packaged defaults ({DEFAULTS_FILE_NAME}): {error}")
+        raise ConfigError(f"Cannot read the packaged defaults ({DEFAULTS_FILE_NAME}): {error}")
 
 
 DEFAULTS = load_defaults()
@@ -85,17 +80,17 @@ def load_config(config_path: Path | None) -> dict:
         The parsed file, an empty dict without a path.
 
     Raises:
-        SystemExit: If the file does not exist, is not valid TOML or has an unknown key.
+        ConfigError: If the file does not exist, is not valid TOML or has an unknown key.
     """
     if config_path is None:
         return {}
     if not config_path.is_file():
-        _exit(f"Config file not found: {config_path}")
+        raise ConfigError(f"Config file not found: {config_path}")
     try:
         with open(config_path, "rb") as f:
             config = tomllib.load(f)
     except tomllib.TOMLDecodeError as error:
-        _exit(f"Invalid config file {config_path}: {error}")
+        raise ConfigError(f"Invalid config file {config_path}: {error}")
     _check_config(config, config_path)
     return config
 
